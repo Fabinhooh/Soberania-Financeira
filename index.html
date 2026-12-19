@@ -2,8 +2,13 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Soberania Financeira 1.0</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#059669">
+    <meta name="description" content="Soberania Financeira: orçamento do ciclo, notas, vouchers, despesas fixas e relatórios da casa.">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon-192.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icon-192.svg">
+    <title>Soberania Financeira 1.1</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         :root { --primary: #10b981; --bg: #ffffff; --text: #111827; --card: #f3f4f6; --u-color: #10b981; }
@@ -58,6 +63,25 @@
             * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         }
         .print-only { display: none; }
+        /* v1.1 — fundação acessível, compacta e doméstica */
+        button, input, select, textarea { min-height: 44px; }
+        input[type="checkbox"], input[type="color"] { min-height: 44px; min-width: 44px; }
+        button { cursor: pointer; }
+        :focus-visible { outline: 3px solid #059669; outline-offset: 2px; }
+        .screen { padding: 16px 16px 132px; }
+        .card { border-radius: 1.35rem; box-shadow: 0 8px 24px rgba(6,95,70,.07); }
+        .btn-tab { font-size: 10px; min-height: 52px; border-radius: 1rem; }
+        .modal { padding: 12px; }
+        .modal > div { position: relative; }
+        .modal-x { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border-radius: 999px; background: #f3f4f6; color: #374151; font-weight: 900; z-index: 5; }
+        .field-label { display:block; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; opacity:.65; margin: 2px 0 4px; }
+        .remove-photo { width: 32px; height: 32px; min-height: 32px; top: -8px; right: -8px; }
+        #toast-wrap { position: fixed; left: 16px; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 5000; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; }
+        .toast { pointer-events:auto; max-width: 520px; width:100%; background:#064e3b; color:white; border-radius:1rem; padding:12px 14px; box-shadow:0 16px 40px rgba(0,0,0,.25); display:flex; gap:10px; align-items:center; justify-content:space-between; font-size:13px; font-weight:700; }
+        .toast.warning { background:#92400e; } .toast.error { background:#991b1b; }
+        .toast button { background:white; color:#064e3b; border-radius:.75rem; padding:0 14px; font-weight:900; }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; } }
+        @media print { #toast-wrap, .modal-x { display:none !important; } }
     </style>
 </head>
 <body>
@@ -65,7 +89,7 @@
     <!-- USER GATE -->
     <div id="user-gate" class="fixed inset-0 z-[2000] bg-white flex flex-col items-center justify-center p-8 text-black transition-opacity duration-300 no-print">
         <div class="mb-12 text-center">
-            <h2 class="text-4xl font-black text-emerald-600 tracking-tighter">Soberania<span class="text-gray-300 text-2xl ml-1">1.0</span></h2>
+            <h2 class="text-4xl font-black text-emerald-600 tracking-tighter">Soberania<span class="text-gray-300 text-2xl ml-1">1.1</span></h2>
             <p class="mt-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Soberania Financeira Local</p>
         </div>
         <p class="mb-8 font-black text-gray-800 text-sm uppercase">Selecione seu Perfil</p>
@@ -85,9 +109,9 @@
             </div>
         </div>
         <div class="flex gap-2">
-            <button onclick="setTheme('green')" class="w-5 h-5 bg-emerald-500 rounded-full border border-gray-200"></button>
-            <button onclick="setTheme('blue')" class="w-5 h-5 bg-blue-600 rounded-full border border-gray-200"></button>
-            <button onclick="setTheme('bw')" class="w-5 h-5 bg-black rounded-full border border-gray-200"></button>
+            <button onclick="setTheme('green')" data-theme-btn="green" aria-label="Tema verde" aria-pressed="true" class="w-11 h-11 bg-emerald-500 rounded-full border-4 border-white shadow"></button>
+            <button onclick="setTheme('blue')" data-theme-btn="blue" aria-label="Tema azul escuro" aria-pressed="false" class="w-11 h-11 bg-blue-600 rounded-full border-4 border-white shadow"></button>
+            <button onclick="setTheme('bw')" data-theme-btn="bw" aria-label="Tema preto e branco" aria-pressed="false" class="w-11 h-11 bg-black rounded-full border-4 border-white shadow"></button>
         </div>
     </header>
 
@@ -95,7 +119,7 @@
         <!-- HOME -->
         <section id="scr-home" class="screen active">
             <div id="home-color-legend" class="flex flex-wrap gap-2 mb-4"></div>
-            <div class="card p-6 mb-4 cursor-pointer active:scale-[0.99] transition" onclick="openDashDetails()">
+            <div class="card p-5 mb-4 cursor-pointer active:scale-[0.99] transition" role="button" tabindex="0" aria-label="Abrir detalhes do orçamento do ciclo" onclick="openDashDetails()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDashDetails();}">
                 <div class="flex justify-between text-[10px] font-bold opacity-50 mb-1 uppercase">
                     <span>Orçamento do Mês</span>
                     <span id="days-to-close" class="text-emerald-600 font-black"></span>
@@ -109,8 +133,13 @@
                 </div>
                 <div class="flex justify-between mt-4 border-t border-gray-100 pt-4">
                     <div><p class="text-[9px] uppercase font-bold opacity-40">Disponível</p><p id="dash-remaining" class="text-lg font-black">R$ 0,00</p></div>
-                    <div class="text-right"><p class="text-[9px] uppercase font-bold opacity-40">Mês Atual</p><p id="cycle-info" class="text-[10px] font-black opacity-80"></p></div>
+                    <div class="text-right"><p class="text-[9px] uppercase font-bold opacity-40">Ciclo atual</p><p id="cycle-info" class="text-[10px] font-black opacity-80"></p></div>
                 </div>
+                <div class="grid grid-cols-2 gap-3 mt-4 border-t border-gray-100 pt-4">
+                    <div><p class="text-[9px] uppercase font-bold opacity-40">Despesas fixas do ciclo</p><p id="dash-fixed" class="text-base font-black">R$ 0,00</p></div>
+                    <div class="text-right"><p class="text-[9px] uppercase font-bold opacity-40">Disponível após fixas</p><p id="dash-after-fixed" class="text-base font-black text-emerald-600">R$ 0,00</p></div>
+                </div>
+                <p class="text-[10px] font-bold opacity-50 mt-2">As fixas aparecem separadas: o disponível principal continua sendo orçamento menos notas do ciclo.</p>
             </div>
             <div class="space-y-3">
                 <button onclick="openEntry()" class="w-full bg-emerald-500 text-white py-5 rounded-3xl font-black shadow-xl uppercase">NOVA NOTA</button>
@@ -180,8 +209,8 @@
             <h2 class="text-xl font-black mb-4">Relatórios</h2>
             <div class="card p-4 mb-4 space-y-3 no-print">
                 <div class="flex gap-2">
-                    <button onclick="toggleReportMode('compras')" id="btn-rep-compras" class="flex-1 py-2 bg-emerald-500 text-white rounded-xl text-[10px] font-bold uppercase">Compras</button>
-                    <button onclick="toggleReportMode('vouchers')" id="btn-rep-vouchers" class="flex-1 py-2 bg-gray-200 text-gray-500 rounded-xl text-[10px] font-bold uppercase">Vouchers</button>
+                    <button onclick="toggleReportMode('compras')" id="btn-rep-compras" aria-pressed="true" class="flex-1 py-2 bg-emerald-500 text-white rounded-xl text-[10px] font-bold uppercase">Compras</button>
+                    <button onclick="toggleReportMode('vouchers')" id="btn-rep-vouchers" aria-pressed="false" class="flex-1 py-2 bg-gray-200 text-gray-500 rounded-xl text-[10px] font-bold uppercase">Vouchers</button>
                 </div>
                 <div class="grid grid-cols-2 gap-2 w-full">
                     <input id="f-store" type="text" placeholder="Estabelecimento..." oninput="renderReports()" class="p-2 rounded-lg text-[10px] border w-full" style="background-color: var(--bg); color: var(--text);">
@@ -221,7 +250,7 @@
             </div>
 
             <div class="mb-4 text-center no-print">
-                <a href="https://sat.sef.sc.gov.br/tax.NET/Sat.Dfe.NFCe.Web/Consultas/ConsultaPublicaNFCe.aspx" target="_blank" class="text-[10px] text-emerald-600 font-bold underline">CONSULTAR NOTA NO SAT/SEF SC</a>
+                <a href="https://sat.sef.sc.gov.br/tax.NET/Sat.Dfe.NFCe.Web/Consultas/ConsultaPublicaNFCe.aspx" target="_blank" class="text-[10px] text-emerald-600 font-bold underline">CONSULTAR NOTA (ABRA O DETALHE PARA O ESTADO EMISSOR)</a>
             </div>
             <div class="print-only text-center font-black mb-4 uppercase text-sm border-b pb-2">Relatório Filtrado</div>
             <div id="rep-list" class="space-y-3"></div>
@@ -237,22 +266,28 @@
                     </button>
                 </div>
                 <div class="card p-4 flex justify-between items-center">
-                    <span class="text-sm font-bold">Habilitar Métodos de Pagamento</span>
+                    <label for="cfg-pay" class="text-sm font-bold">Habilitar Métodos de Pagamento</label>
                     <input type="checkbox" id="cfg-pay" onchange="saveCfg()" class="w-5 h-5 accent-emerald-500">
                 </div>
                 <div class="card p-4">
                     <div class="flex justify-between items-center mb-3">
-                        <span class="text-sm font-bold">Categorizar por Cor (Agenda/Relat.)</span>
+                        <label for="cfg-colors" class="text-sm font-bold">Categorizar por Cor (Agenda/Relat.)</label>
                         <input type="checkbox" id="cfg-colors" onchange="saveCfg()" class="w-5 h-5 accent-emerald-500">
                     </div>
                     <button onclick="openColorsMod()" id="btn-manage-colors" class="w-full bg-gray-100 p-2 rounded-xl text-xs font-bold uppercase border text-black">Gerenciar Cores/Categorias</button>
                 </div>
                 <div class="card p-4">
-                    <p class="text-[10px] mb-2 font-bold opacity-50 uppercase">Orçamento do Mês</p>
+                    <label for="cfg-budget" class="field-label">Orçamento do ciclo</label>
                     <div class="flex items-center gap-2">
                         <span class="font-black text-emerald-600">R$</span>
                         <input id="cfg-budget" type="number" step="0.01" onchange="saveCfg()" class="w-full bg-transparent border-b font-bold p-1 outline-none" placeholder="0.00">
                     </div>
+                </div>
+                <div class="card p-4 space-y-2">
+                    <p class="text-sm font-black uppercase">Instalar o app</p>
+                    <p class="text-xs font-bold opacity-70">Android/Chrome: menu ⋮ → “Instalar app” ou “Adicionar à tela inicial”. iPhone/Safari: Compartilhar → “Adicionar à Tela de Início”. Depois de abrir uma vez com internet, o app funciona offline; seus dados continuam neste aparelho.</p>
+                    <button id="btn-install-app" onclick="installApp()" class="hidden w-full bg-emerald-500 text-white rounded-xl font-black text-xs uppercase">Instalar agora</button>
+                    <p class="text-[10px] font-bold opacity-50">Soberania Financeira 1.1 · Parte 1: fundação segura, acessível e instalável.</p>
                 </div>
                 <div class="card p-4 space-y-2">
                     <button onclick="exportData()" class="w-full text-left py-3 border-b text-sm font-bold flex justify-between">Exportar Backup <span>📥</span></button>
@@ -264,13 +299,13 @@
     </main>
 
     <!-- NAVBAR -->
-    <nav id="main-nav" class="fixed bottom-6 left-4 right-4 flex justify-around p-3 card shadow-2xl backdrop-blur-md z-[500] hidden no-print">
-        <button onclick="showScr('scr-home')" id="btn-home" class="btn-tab active">🏠<br>Início</button>
-        <button onclick="showScr('scr-cal')" id="btn-cal" class="btn-tab">📅<br>Agenda</button>
-        <button onclick="showScr('scr-rem')" id="btn-rem" class="btn-tab">📝<br>Lembr.</button>
-        <button onclick="showScr('scr-voucher')" id="btn-voucher" class="btn-tab">🎟️<br>Voucher</button>
-        <button onclick="showScr('scr-rep')" id="btn-rep" class="btn-tab">📊<br>Relat.</button>
-        <button onclick="showScr('scr-cfg')" id="btn-cfg" class="btn-tab">⚙️<br>Ajustes</button>
+    <nav id="main-nav" aria-label="Navegação principal" class="fixed bottom-6 left-4 right-4 flex justify-around p-3 card shadow-2xl backdrop-blur-md z-[500] hidden no-print">
+        <button onclick="showScr('scr-home')" id="btn-home" class="btn-tab active" aria-current="page">🏠<br>Início</button>
+        <button onclick="showScr('scr-cal')" id="btn-cal" class="btn-tab" aria-current="false">📅<br>Agenda</button>
+        <button onclick="showScr('scr-rem')" id="btn-rem" class="btn-tab" aria-current="false">📝<br>Lembr.</button>
+        <button onclick="showScr('scr-voucher')" id="btn-voucher" class="btn-tab" aria-current="false">🎟️<br>Voucher</button>
+        <button onclick="showScr('scr-rep')" id="btn-rep" class="btn-tab" aria-current="false">📊<br>Relat.</button>
+        <button onclick="showScr('scr-cfg')" id="btn-cfg" class="btn-tab" aria-current="false">⚙️<br>Ajustes</button>
     </nav>
 
     <!-- MODAIS -->
@@ -361,8 +396,8 @@
             <h3 id="entry-title" class="font-black mb-4 uppercase text-center">Nova Nota</h3>
             <div class="space-y-3">
                 <input id="n-date" type="text" onfocus="dateFocus(this)" onblur="dateBlur(this)" placeholder="Data da Nota" class="w-full p-3 border rounded-xl text-sm">
-                <input id="n-store" type="text" placeholder="Estabelecimento" class="w-full p-3 border rounded-xl text-sm font-bold">
-                <input id="n-val" type="number" step="0.01" placeholder="Valor R$" class="w-full p-3 border rounded-xl text-lg font-black text-emerald-600">
+                <label for="n-store" class="field-label">Estabelecimento</label><input id="n-store" type="text" placeholder="Estabelecimento" class="w-full p-3 border rounded-xl text-sm font-bold">
+                <label for="n-val" class="field-label">Valor</label><input id="n-val" type="number" step="0.01" placeholder="Valor R$" class="w-full p-3 border rounded-xl text-lg font-black text-emerald-600">
                 <select id="n-color-sel" class="w-full p-3 border rounded-xl text-sm bg-gray-50 font-bold hidden"></select>
                 <div id="pay-fields" class="space-y-3">
                     <select id="n-method" class="w-full p-3 border rounded-xl text-sm font-bold">
@@ -374,8 +409,10 @@
                     </select>
                     <input id="n-bank" type="text" placeholder="Instituição Bancária" class="w-full p-3 border rounded-xl text-sm">
                 </div>
-                <div><input id="n-key" type="text" maxlength="64" placeholder="Chave NFC-e" class="w-full p-3 border rounded-xl text-[10px] font-mono tracking-widest" oninput="formatNFCe(this)"><p id="n-key-msg" class="text-[10px] font-bold mt-1"></p></div>
+                <div><label for="n-key" class="field-label">Chave NFC-e (opcional)</label><input id="n-key" type="text" maxlength="64" placeholder="Chave NFC-e" class="w-full p-3 border rounded-xl text-[10px] font-mono tracking-widest" oninput="formatNFCe(this)"><p id="n-key-msg" class="text-[10px] font-bold mt-1"></p></div>
+                <p class="text-[11px] font-bold opacity-60">Foto opcional: a chave de acesso é o registro durável e permite consultar a nota sem ocupar armazenamento.</p>
                 <div id="photo-gallery" class="flex flex-wrap gap-2 mb-3"></div>
+                <button id="btn-remove-photos" onclick="removeCurrentPhotos('photo-gallery')" class="hidden w-full py-2 bg-red-50 text-red-600 border border-red-200 rounded-xl text-[10px] font-black uppercase">Remover fotos (manter a chave)</button>
                 <div class="flex gap-2">
                     <button onclick="triggerInput('file-input')" class="flex-1 py-3 bg-gray-100 rounded-xl text-[10px] font-bold border-2 border-dashed uppercase hover:bg-gray-200">Anexar Foto</button>
                     <button onclick="triggerInput('cam-input')" class="flex-1 py-3 bg-emerald-100 text-emerald-700 rounded-xl text-[10px] font-bold border-2 border-dashed border-emerald-300 uppercase hover:bg-emerald-200">Câmera</button>
@@ -413,6 +450,7 @@
                 </div>
             </div>
             <div id="fixed-list" class="space-y-3"></div>
+            <button onclick="closeFixedMod()" class="w-full mt-6 p-3 bg-gray-200 rounded-xl font-bold text-sm uppercase">Fechar</button>
         </div>
     </div>
 
@@ -426,7 +464,9 @@
                 <input id="v-code" type="text" placeholder="Código do Voucher" class="w-full p-3 border rounded-xl text-sm font-mono tracking-widest uppercase bg-gray-50">
                 <input id="v-dateGen" type="text" onfocus="dateFocus(this)" onblur="dateBlur(this)" placeholder="Data de Emissão" class="w-full p-3 border rounded-xl text-sm">
                 <input id="v-dateExp" type="text" onfocus="dateFocus(this)" onblur="dateBlur(this)" placeholder="Data de Expiração" class="w-full p-3 border rounded-xl text-sm border-red-100 bg-red-50">
+                <p class="text-[11px] font-bold opacity-60">Foto opcional, só se ajudar você.</p>
                 <div id="v-photo-gallery" class="flex flex-wrap gap-2 mb-3"></div>
+                <button id="btn-remove-v-photos" onclick="removeCurrentPhotos('v-photo-gallery')" class="hidden w-full py-2 bg-red-50 text-red-600 border border-red-200 rounded-xl text-[10px] font-black uppercase">Remover fotos</button>
                 <div class="flex gap-2">
                     <button onclick="triggerInput('v-file-input')" class="flex-1 py-3 bg-gray-100 rounded-xl text-[10px] font-bold border-2 border-dashed uppercase">Anexar</button>
                     <button onclick="triggerInput('v-cam-input')" class="flex-1 py-3 bg-blue-50 text-blue-700 rounded-xl text-[10px] font-bold border-2 border-dashed border-blue-200 uppercase">Câmera</button>
@@ -513,21 +553,143 @@
         </div>
     </div>
 
+    <div id="toast-wrap" aria-live="polite" aria-atomic="false"></div>
+    <div id="mod-confirm" class="modal no-print" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <div class="bg-white p-6 rounded-3xl w-full max-w-sm text-black">
+            <h3 id="confirm-title" class="font-black mb-3 uppercase">Confirmar</h3>
+            <p id="confirm-msg" class="text-sm font-bold text-gray-700 whitespace-pre-line"></p>
+            <div id="confirm-input-wrap" class="hidden mt-4">
+                <label for="confirm-input" id="confirm-input-label" class="field-label">Digite para confirmar</label>
+                <input id="confirm-input" type="text" autocomplete="off" class="w-full p-3 border rounded-xl text-sm font-black uppercase">
+            </div>
+            <div class="flex gap-2 mt-6">
+                <button id="confirm-cancel" class="flex-1 p-3 bg-gray-200 rounded-xl font-bold text-sm uppercase">Cancelar</button>
+                <button id="confirm-ok" class="flex-1 p-3 bg-red-600 text-white rounded-xl font-black text-sm uppercase">Confirmar</button>
+            </div>
+        </div>
+    </div>
     <canvas id="compress-canvas" class="hidden"></canvas>
 
     <script>
-        let db = JSON.parse(localStorage.getItem('sf_1000')) || { 
-            notes: [], vouchers: [], reminders: [], fixedExpenses: [], colorLegends: [],
-            cfg: { budget: 2800.00, pay: true, useColors: true },
-            profiles: {
-                'Fábio': { name: 'Fábio', photo: null, color: '#10b981' },
-                'Bruna': { name: 'Bruna', photo: null, color: '#2563eb' }
+
+        // ===== v1.1 Parte 1 — fundação segura/acessível (sem mudar a base sf_1000) =====
+        const APP_VERSION = '1.1';
+        function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+        function encArg(v) { return "'" + encodeURIComponent(String(v ?? '')).replace(/'/g, '%27') + "'"; }
+        function decArg(v) { try { return decodeURIComponent(String(v ?? '')); } catch(e) { return String(v ?? ''); } }
+        function safeColor(v, fallback='#10b981') { return /^#[0-9a-fA-F]{3,8}$/.test(String(v||'')) ? String(v) : fallback; }
+        function safeImg(v) { const s=String(v||''); return (/^data:image\/(png|jpeg|jpg|gif|webp);base64,/i.test(s) || /^https:\/\//i.test(s)) ? esc(s) : ''; }
+        function money(v) { return 'R$ ' + (parseFloat(v)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+        function csvCell(v) { let s=String(v ?? ''); if(/^[=+\-@\t\r]/.test(s)) s="'" + s; return '"' + s.replace(/"/g,'""') + '"'; }
+        function toast(msg, type='success', actionLabel='', actionFn=null, ms=5200) {
+            const wrap=document.getElementById('toast-wrap'); if(!wrap) return;
+            const el=document.createElement('div'); el.className='toast'+(type!=='success'?' '+type:''); el.setAttribute('role', type==='error'?'alert':'status');
+            const span=document.createElement('span'); span.textContent=msg; el.appendChild(span);
+            let timer=setTimeout(()=>el.remove(), ms);
+            if(actionLabel && actionFn) { const b=document.createElement('button'); b.type='button'; b.textContent=actionLabel; b.onclick=()=>{clearTimeout(timer); el.remove(); actionFn();}; el.appendChild(b); }
+            const x=document.createElement('button'); x.type='button'; x.textContent='✕'; x.setAttribute('aria-label','Fechar aviso'); x.onclick=()=>{clearTimeout(timer); el.remove();}; el.appendChild(x);
+            wrap.appendChild(el);
+        }
+        let confirmResolve=null;
+        function confirmAction(msg, opts={}) {
+            return new Promise(resolve=>{
+                confirmResolve=resolve;
+                document.getElementById('confirm-title').textContent=opts.title||'Confirmar';
+                document.getElementById('confirm-msg').textContent=msg;
+                const wrap=document.getElementById('confirm-input-wrap'), input=document.getElementById('confirm-input');
+                if(opts.requireText) { wrap.classList.remove('hidden'); document.getElementById('confirm-input-label').textContent='Digite '+opts.requireText+' para confirmar'; input.value=''; }
+                else wrap.classList.add('hidden');
+                const ok=document.getElementById('confirm-ok'); ok.textContent=opts.okLabel||'Confirmar';
+                ok.className='flex-1 p-3 '+(opts.danger===false?'bg-emerald-600':'bg-red-600')+' text-white rounded-xl font-black text-sm uppercase';
+                openModal('mod-confirm');
+                setTimeout(()=> (opts.requireText?input:ok).focus(), 30);
+            });
+        }
+        function closeConfirm(result) {
+            const input=document.getElementById('confirm-input');
+            if(result && !document.getElementById('confirm-input-wrap').classList.contains('hidden')) {
+                const expected=document.getElementById('confirm-input-label').textContent.replace('Digite ','').replace(' para confirmar','');
+                if(input.value.trim().toUpperCase()!==expected.toUpperCase()) { toast('Digite '+expected+' exatamente para continuar.','warning'); input.focus(); return; }
             }
-        };
-        
-        // Garante integridade se atualizar de versões velhas
-        if(!db.colorLegends) db.colorLegends = [];
-        if(typeof db.cfg.useColors === 'undefined') db.cfg.useColors = true;
+            closeModal('mod-confirm');
+            if(confirmResolve) { const r=confirmResolve; confirmResolve=null; r(!!result); }
+        }
+        const modalStack=[];
+        function restackModals() { modalStack.forEach((id,i)=>{ const el=document.getElementById(id); if(el) el.style.zIndex=String(3000+i*10); }); }
+        function openModal(id) { const el=document.getElementById(id); if(!el) return; const i=modalStack.indexOf(id); if(i>=0) modalStack.splice(i,1); modalStack.push(id); el.classList.add('active'); restackModals(); }
+        function closeModal(id) { const el=document.getElementById(id); if(el){el.classList.remove('active'); el.style.zIndex='';} const i=modalStack.indexOf(id); if(i>=0) modalStack.splice(i,1); restackModals(); }
+        function defaultData() { return { notes:[], vouchers:[], reminders:[], fixedExpenses:[], colorLegends:[], cfg:{budget:2800.00,pay:true,useColors:true}, profiles:{'Fábio':{name:'Fábio',photo:null,color:'#10b981'},'Bruna':{name:'Bruna',photo:null,color:'#2563eb'}} }; }
+        function migrateData(raw) {
+            const d=(raw && typeof raw==='object' && !Array.isArray(raw)) ? raw : {};
+            ['notes','vouchers','reminders','fixedExpenses','colorLegends'].forEach(k=>{ if(!Array.isArray(d[k])) d[k]=[]; });
+            if(!d.cfg || typeof d.cfg!=='object') d.cfg={};
+            if(d.cfg.budget===undefined) d.cfg.budget=2800.00;
+            if(d.cfg.pay===undefined) d.cfg.pay=true;
+            if(d.cfg.useColors===undefined) d.cfg.useColors=true;
+            if(!d.profiles || typeof d.profiles!=='object' || !Object.keys(d.profiles).length) d.profiles=defaultData().profiles;
+            Object.keys(d.profiles).forEach(k=>{ const p=d.profiles[k]||{}; d.profiles[k]={name:String(p.name||k), photo:p.photo||null, color:safeColor(p.color)}; });
+            const fix=(arr,fields)=>arr.forEach((x,i)=>{ if(!x||typeof x!=='object') arr[i]=x={}; if(x.id===undefined||x.id===null||x.id==='') x.id=Date.now()+i; fields.forEach(f=>{ if(x[f]===undefined) x[f]=(f==='photos'?[]:(f==='used'||f==='showOnCal'?false:'')); }); if(!Array.isArray(x.photos)) x.photos=x.photos?[x.photos]:[]; });
+            fix(d.notes,['date','store','val','key','method','bank','color','photos','user']);
+            fix(d.vouchers,['store','val','code','dateGen','dateExp','photos','used']);
+            fix(d.reminders,['text','date','showOnCal','color']);
+            fix(d.fixedExpenses,['name','day','val','color']);
+            fix(d.colorLegends,['label','color']);
+            return d;
+        }
+        function loadData() {
+            try { const raw=localStorage.getItem('sf_1000'); return raw ? migrateData(JSON.parse(raw)) : defaultData(); }
+            catch(e) { try{ localStorage.setItem('sf_1000_corrompido_'+Date.now(), localStorage.getItem('sf_1000')||''); }catch(_){} setTimeout(()=>toast('A base local estava ilegível e foi preservada separada. Comecei com uma base limpa.','error'),100); return defaultData(); }
+        }
+        // Chave NFC-e/NF-e: 44 dígitos, UF, mês e dígito verificador (padrão EMOHOUSE).
+        const UF_POR_CODIGO_IBGE={'11':'RO','12':'AC','13':'AM','14':'RR','15':'PA','16':'AP','17':'TO','21':'MA','22':'PI','23':'CE','24':'RN','25':'PB','26':'PE','27':'AL','28':'SE','29':'BA','31':'MG','32':'ES','33':'RJ','35':'SP','41':'PR','42':'SC','43':'RS','50':'MS','51':'MT','52':'GO','53':'DF'};
+        const NFCE_CONSULT_URLS={SC:'https://sat.sef.sc.gov.br/nfce/consulta?p=',PR:'https://sped.fazenda.pr.gov.br/NFCe/webservices/sped/nfce/completa',RS:'https://www.sefaz.rs.gov.br/nfce/consulta',SP:'https://www.nfce.fazenda.sp.gov.br/consulta',RJ:'https://www.fazenda.rj.gov.br/nfce/consulta',MG:'https://nfce.fazenda.mg.gov.br/portalnfce',BA:'https://www.sefaz.ba.gov.br/nfce/consulta',GO:'https://www.sefaz.go.gov.br/nfce/consulta',DF:'https://www.fazenda.df.gov.br/nfce/consulta'};
+        function accessKeyDigits(raw){ return String(raw||'').replace(/\D/g,''); }
+        function accessKeyCheckDigit(first43){ let sum=0,weight=2; for(let i=first43.length-1;i>=0;i--){sum+=parseInt(first43[i],10)*weight; weight=weight===9?2:weight+1;} const dv=11-(sum%11); return dv>=10?0:dv; }
+        function parseAccessKey(raw){
+            const key=accessKeyDigits(raw);
+            if(!key) return {valid:false,key,error:'Chave vazia.'};
+            if(key.length!==44) return {valid:false,key,error:'A chave tem '+key.length+' dígito(s); o padrão é 44.'};
+            const uf=UF_POR_CODIGO_IBGE[key.slice(0,2)]||'', month=parseInt(key.slice(4,6),10), year=2000+parseInt(key.slice(2,4),10);
+            const info={key,uf,month,year,cnpj:key.slice(6,20),model:key.slice(20,22),modelName:key.slice(20,22)==='65'?'NFC-e':(key.slice(20,22)==='55'?'NF-e':'modelo '+key.slice(20,22)),series:String(parseInt(key.slice(22,25),10)),number:String(parseInt(key.slice(25,34),10))};
+            if(!uf) return {valid:false,...info,error:'Código de UF da chave não reconhecido.'};
+            if(month<1||month>12) return {valid:false,...info,error:'Mês de emissão inválido na chave.'};
+            if(accessKeyCheckDigit(key.slice(0,43))!==parseInt(key[43],10)) return {valid:false,...info,error:'Dígito verificador não confere — confira os números.'};
+            return {valid:true,...info};
+        }
+        function nfceConsultUrl(raw){ const info=parseAccessKey(raw); if(!info.valid) return 'https://www.nfe.fazenda.gov.br/portal/'; const base=NFCE_CONSULT_URLS[info.uf]; if(!base) return 'https://www.nfe.fazenda.gov.br/portal/'; if(info.uf==='SC') return base+info.key; if(info.uf==='PR'||info.uf==='MG') return base+'?chave='+info.key; return base+'?p='+info.key; }
+        function fixedCycleTotal(){ return (db.fixedExpenses||[]).reduce((a,f)=>a+(parseFloat(f.val)||0),0); }
+        function cycleSummary(){ const dates=getCycleDates(); const notesTotal=db.notes.reduce((acc,n)=>{const d=new Date(n.date+'T12:00:00'); return (d>=dates.start&&d<=dates.end)?acc+(parseFloat(n.val)||0):acc;},0); const budget=parseFloat(db.cfg.budget)||2800; const fixedTotal=fixedCycleTotal(); return {dates,budget,notesTotal,fixedTotal,remaining:budget-notesTotal,afterFixed:budget-notesTotal-fixedTotal}; }
+        let deferredInstallPrompt=null;
+        window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredInstallPrompt=e; const b=document.getElementById('btn-install-app'); if(b) b.classList.remove('hidden'); });
+        async function installApp(){ if(!deferredInstallPrompt){ toast('Use o menu do navegador: Instalar app ou Adicionar à tela inicial.','warning'); return; } deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt=null; document.getElementById('btn-install-app').classList.add('hidden'); }
+        function setupPWA(){
+            if(!('serviceWorker' in navigator) || location.protocol==='file:') return;
+            navigator.serviceWorker.register('sw.js').then(reg=>{
+                reg.addEventListener('updatefound',()=>{ const sw=reg.installing; if(!sw) return; sw.addEventListener('statechange',()=>{ if(sw.state==='installed' && navigator.serviceWorker.controller) toast('Nova versão do Soberania pronta. Feche e abra o app para atualizar.','success','Atualizar',()=>location.reload()); }); });
+            }).catch(()=>{});
+        }
+        function enhanceAccessibility(){
+            document.querySelectorAll('.modal').forEach(m=>{
+                m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true');
+                const inner=m.querySelector(':scope > div');
+                if(inner && !inner.querySelector(':scope > .modal-x')) {
+                    const x=document.createElement('button'); x.type='button'; x.className='modal-x no-print'; x.textContent='✕'; x.setAttribute('aria-label','Fechar');
+                    x.onclick=()=>{ if(m.id==='mod-confirm') closeConfirm(false); else if(m.id==='mod-users'){closeMod('mod-users');renderGate();} else if(m.id==='mod-fixed') closeFixedMod(); else closeMod(m.id); };
+                    inner.prepend(x);
+                }
+                m.addEventListener('mousedown',e=>{ if(e.target===m && m.id!=='mod-confirm') { if(m.id==='mod-users'){closeMod(m.id);renderGate();} else if(m.id==='mod-fixed') closeFixedMod(); else closeMod(m.id); } });
+            });
+            document.querySelectorAll('input,select,textarea').forEach(el=>{
+                if(el.type==='hidden') return;
+                const labelText=el.placeholder || el.getAttribute('aria-label') || el.id;
+                if(labelText && !el.getAttribute('aria-label')) el.setAttribute('aria-label',labelText);
+            });
+            document.getElementById('confirm-cancel').onclick=()=>closeConfirm(false);
+            document.getElementById('confirm-ok').onclick=()=>closeConfirm(true);
+            document.addEventListener('keydown',e=>{ if(e.key==='Escape' && modalStack.length){ const top=modalStack[modalStack.length-1]; if(top==='mod-confirm') closeConfirm(false); else if(top==='mod-fixed') closeFixedMod(); else closeMod(top); } });
+        }
+
+        let db = loadData();
         
         let currentUser = null;
         let currentPhotos = [];
@@ -551,16 +713,15 @@
             return el.type === 'date' || el.type === 'month' ? el.value : (el.dataset.raw || "");
         }
         function formatNFCe(el) {
-            let clean = el.value.replace(/\D/g, ''); 
-            el.value = clean;
+            el.value = accessKeyDigits(el.value).slice(0,44);
             const msg = document.getElementById('n-key-msg');
-            if(clean.length === 0) { msg.innerText = ""; }
-            else if(clean.length < 44) { msg.innerText = `Faltam ${44 - clean.length} números.`; msg.className = "text-[10px] font-bold mt-1 text-red-500"; }
-            else if(clean.length === 44) { msg.innerText = "Chave válida (44 números)."; msg.className = "text-[10px] font-bold mt-1 text-emerald-500"; }
-            else { msg.innerText = `Passou ${clean.length - 44} números. Verifique!`; msg.className = "text-[10px] font-bold mt-1 text-red-500"; }
+            if(!el.value) { msg.textContent = 'Opcional. Com a chave válida, dá para consultar a nota no estado emissor.'; msg.className = "text-[10px] font-bold mt-1 opacity-60"; return; }
+            const info = parseAccessKey(el.value);
+            if(info.valid) { msg.textContent = 'Chave válida: '+info.modelName+' de '+info.uf+' · '+String(info.month).padStart(2,'0')+'/'+info.year+' · nº '+info.number+'.'; msg.className = "text-[10px] font-bold mt-1 text-emerald-600"; }
+            else { msg.textContent = info.error; msg.className = "text-[10px] font-bold mt-1 text-red-500"; }
         }
 
-        function save() { localStorage.setItem('sf_1000', JSON.stringify(db)); }
+        function save() { try { localStorage.setItem('sf_1000', JSON.stringify(db)); return true; } catch(e) { toast('Não consegui salvar neste aparelho (armazenamento cheio?). Remova fotos antigas ou exporte um backup.','error'); return false; } }
         
         // --- USERS MANAGEMENT ---
         function renderGate() {
@@ -568,26 +729,26 @@
             gate.innerHTML = '';
             Object.keys(db.profiles).forEach(k => {
                 const p = db.profiles[k];
-                const bg = p.photo ? `background-image: url(${p.photo});` : '';
+                const bg = safeImg(p.photo) ? `background-image: url(&quot;${safeImg(p.photo)}&quot;);` : '';
                 const txt = p.photo ? '' : p.name.substring(0,2).toUpperCase();
                 gate.innerHTML += `
-                    <div class="flex flex-col items-center gap-3 cursor-pointer group hover:scale-105 transition" onclick="selectUser('${k}')">
-                        <div class="w-24 h-24 rounded-full flex items-center justify-center text-white font-black text-2xl shadow-xl border-4 border-gray-50 bg-cover bg-center" style="background-color: ${p.color}; ${bg}">${txt}</div>
-                        <span class="font-black text-gray-700 uppercase text-xs tracking-wider bg-gray-100 px-3 py-1 rounded-full border">${p.name}</span>
+                    <div class="flex flex-col items-center gap-3 cursor-pointer group hover:scale-105 transition" onclick="selectUser(${encArg(k)})">
+                        <div class="w-24 h-24 rounded-full flex items-center justify-center text-white font-black text-2xl shadow-xl border-4 border-gray-50 bg-cover bg-center" style="background-color: ${safeColor(p.color)}; ${bg}">${esc(txt)}</div>
+                        <span class="font-black text-gray-700 uppercase text-xs tracking-wider bg-gray-100 px-3 py-1 rounded-full border">${esc(p.name)}</span>
                     </div>
                 `;
             });
         }
-        function selectUser(uKey) { 
+        function selectUser(uKeyEnc) { const uKey=decArg(uKeyEnc); 
             currentUser = uKey; 
-            document.getElementById('user-gate').style.display='none'; 
+            document.getElementById('user-gate').classList.add('hidden'); document.getElementById('user-gate').classList.remove('flex'); 
             document.getElementById('main-header').classList.remove('hidden');
             document.getElementById('main-nav').classList.remove('hidden');
             init(); 
         }
         function logout() { 
             currentUser = null; 
-            document.getElementById('user-gate').style.display='flex'; 
+            document.getElementById('user-gate').classList.remove('hidden'); document.getElementById('user-gate').classList.add('flex'); 
             document.getElementById('main-header').classList.add('hidden');
             document.getElementById('main-nav').classList.add('hidden');
             renderGate();
@@ -598,13 +759,13 @@
             document.documentElement.style.setProperty('--u-color', p.color);
             document.getElementById('header-user').innerText = p.name;
             const c = document.getElementById('user-avatar-container');
-            c.innerHTML = p.photo ? `<img src="${p.photo}">` : p.name.substring(0,2).toUpperCase();
+            c.innerHTML = safeImg(p.photo) ? `<img src="${safeImg(p.photo)}" alt="Foto de ${esc(p.name)}">` : esc(p.name.substring(0,2).toUpperCase());
         }
         
         function openUsersMod() {
             renderUsersList();
             clearUserForm();
-            document.getElementById('mod-users').classList.add('active');
+            openModal('mod-users');
         }
         function renderUsersList() {
             const list = document.getElementById('users-list'); list.innerHTML = '';
@@ -613,17 +774,17 @@
                 list.innerHTML += `
                     <div class="flex justify-between items-center p-3 bg-gray-50 rounded-xl border border-gray-100">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-[10px] bg-cover bg-center shadow-sm" style="background-color: ${p.color}; ${p.photo ? `background-image:url(${p.photo})`:''}">${p.photo?'':p.name.substring(0,2).toUpperCase()}</div>
-                            <span class="font-black text-sm">${p.name}</span>
+                            <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-[10px] bg-cover bg-center shadow-sm" style="background-color: ${safeColor(p.color)}; ${safeImg(p.photo) ? `background-image:url(&quot;${safeImg(p.photo)}&quot;)`:''}">${p.photo?'':esc(p.name.substring(0,2).toUpperCase())}</div>
+                            <span class="font-black text-sm">${esc(p.name)}</span>
                         </div>
                         <div class="flex gap-2">
-                            <button onclick="editUser('${k}')" class="text-blue-500 bg-blue-50 w-8 h-8 rounded-full text-xs border border-blue-100 shadow-sm">✏️</button>
-                            <button onclick="delUser('${k}')" class="text-red-500 bg-red-50 w-8 h-8 rounded-full text-xs border border-red-100 shadow-sm">🗑️</button>
+                            <button onclick="editUser(${encArg(k)})" aria-label="Editar usuário" class="text-blue-500 bg-blue-50 w-8 h-8 rounded-full text-xs border border-blue-100 shadow-sm">✏️</button>
+                            <button onclick="delUser(${encArg(k)})" aria-label="Excluir usuário" class="text-red-500 bg-red-50 w-8 h-8 rounded-full text-xs border border-red-100 shadow-sm">🗑️</button>
                         </div>
                     </div>`;
             });
             const sel = document.getElementById('f-user'); sel.innerHTML = '<option value="">Todos Usuários</option>';
-            Object.values(db.profiles).forEach(p => sel.innerHTML += `<option value="${p.name}">${p.name}</option>`);
+            Object.values(db.profiles).forEach(p => sel.innerHTML += `<option value="${esc(p.name)}">${esc(p.name)}</option>`);
         }
         function clearUserForm() {
             uEditId = null; document.getElementById('u-edit-title').innerText = "Adicionar Novo Usuário";
@@ -631,13 +792,13 @@
             document.getElementById('u-avatar-preview').innerHTML = '--'; document.getElementById('u-avatar-preview').style.backgroundImage = '';
             document.getElementById('u-avatar-input').dataset.photo = '';
         }
-        function editUser(k) {
+        function editUser(kEnc) { const k=decArg(kEnc);
             uEditId = k; const p = db.profiles[k];
             document.getElementById('u-edit-title').innerText = "Editar Usuário";
             document.getElementById('u-name').value = p.name; document.getElementById('u-color').value = p.color;
             const prev = document.getElementById('u-avatar-preview');
             prev.innerHTML = p.photo ? '' : p.name.substring(0,2).toUpperCase();
-            prev.style.backgroundImage = p.photo ? `url(${p.photo})` : '';
+            prev.style.backgroundImage = safeImg(p.photo) ? `url("${safeImg(p.photo)}")` : '';
             prev.style.backgroundColor = p.color;
             document.getElementById('u-avatar-input').dataset.photo = p.photo || '';
         }
@@ -645,18 +806,21 @@
             const name = document.getElementById('u-name').value.trim();
             const color = document.getElementById('u-color').value;
             const photo = document.getElementById('u-avatar-input').dataset.photo || null;
-            if(!name) return alert('Nome é obrigatório');
+            if(!name) return toast('Nome é obrigatório.','warning');
             const k = uEditId || name; // Use original key if editing, else name
-            if(uEditId && uEditId !== name && db.profiles[name]) return alert('Já existe usuário com este nome.');
+            if(uEditId && uEditId !== name && db.profiles[name]) return toast('Já existe usuário com este nome.','warning');
             
             db.profiles[name] = { name, color, photo };
             if(uEditId && uEditId !== name) { delete db.profiles[uEditId]; if(currentUser===uEditId) currentUser=name; }
             save(); renderUsersList(); clearUserForm(); updateAvatarUI(); renderGate();
         }
-        function delUser(k) {
-            if(Object.keys(db.profiles).length <= 1) return alert('É necessário ter ao menos 1 usuário no sistema.');
-            if(confirm(`Tem certeza que deseja deletar o usuário ${db.profiles[k].name} permanentemente? Suas notas ainda existirão, mas ficarão orfãs.`)) {
-                delete db.profiles[k]; if(currentUser===k) logout(); else { save(); renderUsersList(); renderGate(); }
+        async function delUser(kEnc) {
+            const k=decArg(kEnc);
+            if(Object.keys(db.profiles).length <= 1) return toast('É necessário ter ao menos 1 usuário no sistema.','warning');
+            if(await confirmAction('Excluir o usuário '+db.profiles[k].name+'? As notas dele continuam existindo.',{title:'Excluir usuário',okLabel:'Excluir'})) {
+                const removed=db.profiles[k]; delete db.profiles[k];
+                if(currentUser===k) { save(); logout(); } else { save(); renderUsersList(); renderGate(); }
+                toast('Usuário excluído.','success','Desfazer',()=>{db.profiles[k]=removed; save(); renderUsersList(); renderGate();});
             }
         }
         function handleUserAvatar(e) {
@@ -674,15 +838,15 @@
                     const b64 = can.toDataURL('image/jpeg', 0.8);
                     document.getElementById('u-avatar-input').dataset.photo = b64;
                     document.getElementById('u-avatar-preview').innerHTML = '';
-                    document.getElementById('u-avatar-preview').style.backgroundImage = `url(${b64})`;
+                    document.getElementById('u-avatar-preview').style.backgroundImage = `url("${b64}")`;
                 }; img.src = ev.target.result;
             }; r.readAsDataURL(f);
         }
 
         // --- COLORS / CATEGORIES MANAGEMENT ---
         function updateColorSelectors() {
-            const html = `<option value="">Todas Cores/Categorias</option><option value="NONE">Sem Cor</option>` + db.colorLegends.map(c => `<option value="${c.color}">${c.label} (Cor)</option>`).join('');
-            const entryHtml = `<option value="">Sem Cor</option>` + db.colorLegends.map(c => `<option value="${c.color}">${c.label}</option>`).join('');
+            const html = `<option value="">Todas Cores/Categorias</option><option value="NONE">Sem Cor</option>` + db.colorLegends.map(c => `<option value="${esc(c.color)}">${esc(c.label)} (Cor)</option>`).join('');
+            const entryHtml = `<option value="">Sem Cor</option>` + db.colorLegends.map(c => `<option value="${esc(c.color)}">${esc(c.label)}</option>`).join('');
             document.getElementById('f-color').innerHTML = html;
             document.getElementById('mn-color').innerHTML = html;
             document.getElementById('n-color-sel').innerHTML = entryHtml;
@@ -695,7 +859,7 @@
         }
         function openColorsMod() {
             renderColorsList();
-            document.getElementById('mod-colors').classList.add('active');
+            openModal('mod-colors');
         }
         function saveColorLabel() {
             const lbl = document.getElementById('c-label').value.trim();
@@ -710,21 +874,23 @@
             const list = document.getElementById('colors-list'); list.innerHTML = '';
             db.colorLegends.forEach(c => {
                 list.innerHTML += `<div class="flex justify-between items-center p-3 bg-gray-50 rounded-xl border">
-                    <div class="flex items-center gap-2"><div class="w-4 h-4 rounded-full shadow-sm" style="background-color: ${c.color}"></div><span class="font-bold text-sm">${c.label}</span></div>
-                    <button onclick="delColor(${c.id})" class="text-red-500 text-xs bg-red-50 w-8 h-8 rounded-full border">🗑️</button>
+                    <div class="flex items-center gap-2"><div class="w-4 h-4 rounded-full shadow-sm" style="background-color: ${safeColor(c.color)}"></div><span class="font-bold text-sm">${esc(c.label)}</span></div>
+                    <button onclick="delColor(${encArg(c.id)})" aria-label="Excluir categoria" class="text-red-500 text-xs bg-red-50 w-8 h-8 rounded-full border">🗑️</button>
                 </div>`;
             });
         }
-        function delColor(id) {
-            db.colorLegends = db.colorLegends.filter(c => c.id !== id);
+        function delColor(idEnc) {
+            const id=decArg(idEnc); const idx=db.colorLegends.findIndex(c=>String(c.id)===String(id)); if(idx<0) return;
+            const removed=db.colorLegends[idx]; db.colorLegends.splice(idx,1);
             save(); renderColorsList(); updateColorSelectors();
+            toast('Categoria excluída.','success','Desfazer',()=>{db.colorLegends.splice(idx,0,removed); save(); renderColorsList(); updateColorSelectors();});
         }
         function renderColorLegendsUI() {
             const homeLeg = document.getElementById('home-color-legend');
             const calLeg = document.getElementById('cal-color-legend');
             if(!db.cfg.useColors || db.colorLegends.length === 0) { homeLeg.innerHTML=''; calLeg.innerHTML=''; return; }
             
-            const html = db.colorLegends.map(c => `<div class="flex items-center gap-1 bg-white px-2 py-1 rounded-full border shadow-sm text-[9px] font-bold uppercase"><div class="w-2 h-2 rounded-full" style="background-color: ${c.color}"></div>${c.label}</div>`).join('');
+            const html = db.colorLegends.map(c => `<div class="flex items-center gap-1 bg-white px-2 py-1 rounded-full border shadow-sm text-[9px] font-bold uppercase"><div class="w-2 h-2 rounded-full" style="background-color: ${safeColor(c.color)}"></div>${esc(c.label)}</div>`).join('');
             homeLeg.innerHTML = html; calLeg.innerHTML = html;
         }
 
@@ -741,7 +907,7 @@
             document.getElementById('cfg-pay').checked = db.cfg.pay;
             document.getElementById('cfg-colors').checked = db.cfg.useColors;
             document.getElementById('cfg-budget').value = parseFloat(db.cfg.budget).toFixed(2);
-            document.getElementById('btn-manage-colors').style.display = db.cfg.useColors ? 'block' : 'none';
+            document.getElementById('btn-manage-colors').classList.toggle('hidden', !db.cfg.useColors);
             
             const mSel = document.getElementById('cal-month'); 
             mSel.innerHTML = "";
@@ -789,14 +955,14 @@
             document.getElementById('bc-title').innerText = title;
             document.getElementById('bc-text').innerText = code;
             drawBarcode('bc-canvas', code);
-            document.getElementById('mod-barcode').classList.add('active');
+            openModal('mod-barcode');
         }
 
         function showScr(id) {
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('.btn-tab').forEach(b => b.classList.remove('active'));
             document.getElementById(id).classList.add('active');
-            document.getElementById('btn-'+id.split('-')[1]).classList.add('active');
+            document.querySelectorAll('.btn-tab').forEach(b=>b.setAttribute('aria-current','false')); const tab=document.getElementById('btn-'+id.split('-')[1]); tab.classList.add('active'); tab.setAttribute('aria-current','page');
             if(id === 'scr-home') renderHome();
             if(id === 'scr-cal') { triggerCalendarFade(); }
             if(id === 'scr-rem') renderReminders();
@@ -814,15 +980,14 @@
 
         // --- DASHBOARD ---
         function renderHome() {
-            const dates = getCycleDates();
-            const now = new Date();
-            const budget = parseFloat(db.cfg.budget) || 2800;
+            const sum = cycleSummary(); const dates=sum.dates; const now=new Date();
             document.getElementById('days-to-close').innerText = `${Math.ceil(Math.abs(dates.end - now) / (1000 * 60 * 60 * 24))} dias p/ fechar dia 13`;
-            const total = db.notes.reduce((acc, n) => { const d = new Date(n.date + 'T12:00:00'); return (d >= dates.start && d <= dates.end) ? acc + parseFloat(n.val) : acc; }, 0);
-            document.getElementById('dash-total').innerText = `R$ ${total.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-            document.getElementById('dash-fraction').innerText = `/ R$ ${budget.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-            document.getElementById('dash-remaining').innerText = `R$ ${(budget - total).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-            document.getElementById('dash-bar').style.width = Math.min((total/budget)*100, 100) + '%';
+            document.getElementById('dash-total').innerText = money(sum.notesTotal);
+            document.getElementById('dash-fraction').innerText = `/ ${money(sum.budget)} em notas do ciclo`;
+            document.getElementById('dash-remaining').innerText = money(sum.remaining);
+            document.getElementById('dash-fixed').innerText = money(sum.fixedTotal);
+            document.getElementById('dash-after-fixed').innerText = money(sum.afterFixed);
+            document.getElementById('dash-bar').style.width = Math.min((sum.notesTotal/(sum.budget||1))*100, 100) + '%';
             document.getElementById('cycle-info').innerText = `${dates.start.toLocaleDateString('pt-BR')} a ${dates.end.toLocaleDateString('pt-BR')}`;
             renderColorLegendsUI();
         }
@@ -837,19 +1002,21 @@
             const list = document.getElementById('dash-details-list');
             if(cycleNotes.length === 0) list.innerHTML = `<p class='text-center opacity-30 py-4 font-bold uppercase text-xs'>Nenhuma despesa neste mês</p>`;
             else list.innerHTML = cycleNotes.map(n => `
-                <div class="p-3 bg-gray-50 rounded-xl border cursor-pointer hover:bg-gray-100 transition shadow-sm active:scale-95" onclick='openDetail(${JSON.stringify(n).replace(/"/g, "&quot;")}, false)'>
-                    <div class="flex justify-between text-[9px] font-bold opacity-40 mb-1 uppercase"><span>${formatDate(n.date)}</span><span>${n.method}</span></div>
+                <div class="p-3 bg-gray-50 rounded-xl border cursor-pointer hover:bg-gray-100 transition shadow-sm active:scale-95" onclick="openDetailById(${encArg(n.id)}, false)">
+                    <div class="flex justify-between text-[9px] font-bold opacity-40 mb-1 uppercase"><span>${formatDate(n.date)}</span><span>${esc(n.method)}</span></div>
                     <div class="flex justify-between items-center">
                         <div class="flex items-center gap-2">
-                            ${(n.color && n.color !== 'NONE' && db.cfg.useColors) ? `<div class="w-3 h-3 rounded-full shadow-sm" style="background-color: ${n.color}"></div>` : ''}
-                            <p class="font-black text-sm">${n.store}</p>
+                            ${(n.color && n.color !== 'NONE' && db.cfg.useColors) ? `<div class="w-3 h-3 rounded-full shadow-sm" style="background-color: ${safeColor(n.color)}"></div>` : ''}
+                            <p class="font-black text-sm">${esc(n.store)}</p>
                         </div>
                         <p class="font-black text-emerald-600">R$ ${parseFloat(n.val).toLocaleString('pt-BR',{minimumFractionDigits:2})}</p>
                     </div>
                 </div>
             `).join('');
             
-            document.getElementById('mod-dash-details').classList.add('active');
+            const sum=cycleSummary();
+            list.innerHTML += `<div class="p-3 bg-emerald-50 rounded-xl border border-emerald-100 text-sm font-bold text-emerald-900">Despesas fixas do ciclo: <b>${money(sum.fixedTotal)}</b><br>Disponível após fixas: <b>${money(sum.afterFixed)}</b><br><span class="text-[10px] opacity-70">Cálculo principal preservado: orçamento menos notas. As fixas são mostradas separadas para não mudar sua regra sem você decidir.</span></div>`;
+            openModal('mod-dash-details');
         }
 
         // --- GERENCIAR NOTAS (HOME) ---
@@ -857,7 +1024,7 @@
             document.getElementById('mn-store').value = ''; document.getElementById('mn-date').value = '';
             document.getElementById('mn-pay').value = ''; document.getElementById('mn-color').value = '';
             renderManageNotes();
-            document.getElementById('mod-manage-notes').classList.add('active');
+            openModal('mod-manage-notes');
         }
         function renderManageNotes() {
             const list = document.getElementById('manage-notes-list'); list.innerHTML = '';
@@ -877,13 +1044,13 @@
             else {
                 filtered.forEach(n => {
                     list.innerHTML += `
-                        <div class="p-3 bg-white rounded-xl border border-gray-200 shadow-sm mb-2 cursor-pointer active:scale-95 transition flex justify-between items-center" onclick='openDetail(${JSON.stringify(n).replace(/"/g, "&quot;")}, false)'>
+                        <div class="p-3 bg-white rounded-xl border border-gray-200 shadow-sm mb-2 cursor-pointer active:scale-95 transition flex justify-between items-center" onclick="openDetailById(${encArg(n.id)}, false)">
                             <div class="flex-1">
                                 <div class="flex items-center gap-1.5 mb-0.5">
-                                    ${(n.color && n.color !== 'NONE' && db.cfg.useColors) ? `<div class="w-2.5 h-2.5 rounded-full shadow-sm" style="background-color: ${n.color}"></div>` : ''}
-                                    <p class="font-black text-sm leading-tight text-gray-800">${n.store}</p>
+                                    ${(n.color && n.color !== 'NONE' && db.cfg.useColors) ? `<div class="w-2.5 h-2.5 rounded-full shadow-sm" style="background-color: ${safeColor(n.color)}"></div>` : ''}
+                                    <p class="font-black text-sm leading-tight text-gray-800">${esc(n.store)}</p>
                                 </div>
-                                <p class="text-[9px] font-bold opacity-50 uppercase">${formatDate(n.date)} | ${n.method}</p>
+                                <p class="text-[9px] font-bold opacity-50 uppercase">${formatDate(n.date)} | ${esc(n.method)}</p>
                             </div>
                             <p class="font-black text-emerald-600 text-lg">R$ ${parseFloat(n.val).toLocaleString('pt-BR',{minimumFractionDigits:2})}</p>
                         </div>
@@ -939,13 +1106,13 @@
                 const isToday = (d === new Date().getDate() && m === new Date().getMonth() && y === new Date().getFullYear());
                 
                 let dotsHtml = "";
-                fxDay.forEach(fx => dotsHtml += `<div class="fixed-dot" style="background-color: ${fx.color}"></div>`);
+                fxDay.forEach(fx => dotsHtml += `<div class="fixed-dot" style="background-color: ${safeColor(fx.color)}"></div>`);
                 if(db.cfg.useColors) {
-                    nDay.forEach(n => { if(n.color && n.color!=='NONE') dotsHtml += `<div class="fixed-dot" style="background-color: ${n.color}; border-radius: 2px;"></div>`; });
-                    rDay.forEach(r => { if(r.color && r.color!=='NONE') dotsHtml += `<div class="fixed-dot" style="background-color: ${r.color}; border: 1px solid white;"></div>`; });
+                    nDay.forEach(n => { if(n.color && n.color!=='NONE') dotsHtml += `<div class="fixed-dot" style="background-color: ${safeColor(n.color)}; border-radius: 2px;"></div>`; });
+                    rDay.forEach(r => { if(r.color && r.color!=='NONE') dotsHtml += `<div class="fixed-dot" style="background-color: ${safeColor(r.color)}; border: 1px solid white;"></div>`; });
                 }
 
-                grid.innerHTML += `<div class="p-1 relative border border-transparent rounded hover:border-gray-100 ${nDay.length || fxDay.length || rDay.length ? 'has-event' : ''}" onclick="showDayDetails('${ds}')">
+                grid.innerHTML += `<div class="p-1 relative border border-transparent rounded hover:border-gray-100 ${nDay.length || fxDay.length || rDay.length ? 'has-event' : ''}" onclick="showDayDetails('${ds}')" role="button" tabindex="0" aria-label="Ver dia ${d}" onkeydown="if(event.key==='Enter'){showDayDetails('${ds}')}">
                     <div class="${isToday ? 'cal-today' : ''} ${nDay.length ? 'text-emerald-500 font-black text-xs' : ''} ${rDay.length && !nDay.length ? 'text-orange-500 font-black text-xs' : ''}">${d}</div>
                     <div class="flex flex-wrap justify-center gap-0.5 mt-0.5 min-h-[6px] w-full px-1">${dotsHtml}</div>
                 </div>`;
@@ -953,8 +1120,8 @@
             renderColorLegendsUI();
         }
         
-        function openFixed() { renderFixedList(); document.getElementById('mod-fixed').classList.add('active'); clearFixedForm(); }
-        function closeFixedMod() { document.getElementById('mod-fixed').classList.remove('active'); clearFixedForm(); }
+        function openFixed() { renderFixedList(); openModal('mod-fixed'); clearFixedForm(); }
+        function closeFixedMod() { closeModal('mod-fixed'); clearFixedForm(); }
         function clearFixedForm() {
             fxEditId = null; document.getElementById('fx-mod-title').innerText = "Adicionar Nova";
             document.getElementById('fx-name').value = ''; document.getElementById('fx-day').value = ''; document.getElementById('fx-value').value = '';
@@ -962,8 +1129,8 @@
             document.getElementById('fx-btn-save').innerText = 'Adicionar';
             document.getElementById('fx-btn-cancel').classList.add('hidden');
         }
-        function editFixedExpense(id) {
-            fxEditId = id; const fx = db.fixedExpenses.find(f => f.id === id);
+        function editFixedExpense(idEnc) { const id=decArg(idEnc);
+            fxEditId = id; const fx = db.fixedExpenses.find(f => String(f.id) === String(id));
             document.getElementById('fx-mod-title').innerText = "Editar Despesa";
             document.getElementById('fx-name').value = fx.name; document.getElementById('fx-day').value = fx.day;
             document.getElementById('fx-value').value = fx.val; document.getElementById('fx-color').value = fx.color;
@@ -972,9 +1139,9 @@
         }
         function saveFixedExpense() {
             const name = document.getElementById('fx-name').value, day = document.getElementById('fx-day').value, val = document.getElementById('fx-value').value, color = document.getElementById('fx-color').value;
-            if(!name || !day || !val) return alert("Preencha todos os campos");
+            if(!name || !day || !val) return toast("Preencha todos os campos da despesa fixa.","warning");
             if(fxEditId) {
-                const i = db.fixedExpenses.findIndex(f => f.id === fxEditId);
+                const i = db.fixedExpenses.findIndex(f => String(f.id) === String(fxEditId));
                 db.fixedExpenses[i] = { id: fxEditId, name, day, val, color };
             } else {
                 db.fixedExpenses.push({ id: Date.now(), name, day, val, color });
@@ -984,18 +1151,21 @@
         function renderFixedList() {
             const list = document.getElementById('fixed-list'); list.innerHTML = "";
             db.fixedExpenses.sort((a,b) => parseInt(a.day) - parseInt(b.day)).forEach(fx => {
-                list.innerHTML += `<div class="flex justify-between items-center p-3 bg-gray-50 rounded-xl border border-gray-100 cursor-pointer active:scale-95 transition" onclick="editFixedExpense(${fx.id})">
+                list.innerHTML += `<div class="flex justify-between items-center p-3 bg-gray-50 rounded-xl border border-gray-100 cursor-pointer active:scale-95 transition" onclick="editFixedExpense(${encArg(fx.id)})">
                     <div class="flex items-center gap-3">
-                        <div class="w-4 h-4 rounded-full shadow-sm" style="background-color: ${fx.color}"></div>
-                        <div><p class="font-black text-sm text-gray-800">${fx.name}</p><p class="text-[9px] opacity-60 uppercase font-bold">Dia ${fx.day} | R$ ${parseFloat(fx.val).toFixed(2)}</p></div>
+                        <div class="w-4 h-4 rounded-full shadow-sm" style="background-color: ${safeColor(fx.color)}"></div>
+                        <div><p class="font-black text-sm text-gray-800">${esc(fx.name)}</p><p class="text-[9px] opacity-60 uppercase font-bold">Dia ${fx.day} | R$ ${parseFloat(fx.val).toFixed(2)}</p></div>
                     </div>
-                    <button onclick="event.stopPropagation(); delFixed(${fx.id})" class="text-red-500 bg-red-50 w-8 h-8 rounded-full text-xs border border-red-100 flex items-center justify-center">🗑️</button>
+                    <button onclick="event.stopPropagation(); delFixed(${encArg(fx.id)})" aria-label="Excluir despesa fixa" class="text-red-500 bg-red-50 w-8 h-8 rounded-full text-xs border border-red-100 flex items-center justify-center">🗑️</button>
                 </div>`;
             });
         }
-        function delFixed(id) { 
-            if(confirm('Tem certeza que deseja deletar permanentemente esta despesa fixa?')) {
-                db.fixedExpenses = db.fixedExpenses.filter(fx => fx.id !== id); save(); renderFixedList(); renderCalendar(); clearFixedForm();
+        async function delFixed(idEnc) {
+            const id=decArg(idEnc);
+            if(await confirmAction('Excluir esta despesa fixa?',{title:'Excluir despesa fixa',okLabel:'Excluir'})) {
+                const idx=db.fixedExpenses.findIndex(fx=>String(fx.id)===String(id)); const removed=db.fixedExpenses[idx];
+                db.fixedExpenses.splice(idx,1); save(); renderFixedList(); renderCalendar(); renderHome(); clearFixedForm();
+                toast('Despesa fixa excluída.','success','Desfazer',()=>{db.fixedExpenses.splice(idx,0,removed); save(); renderFixedList(); renderCalendar(); renderHome();});
             }
         }
         
@@ -1010,28 +1180,28 @@
             let html = "";
             if(r.length > 0) {
                 html += `<p class="text-[10px] font-black opacity-30 uppercase mt-2">Lembretes</p>`;
-                html += r.map(x => `<div class="bg-orange-50 text-orange-900 p-3 rounded-xl border border-orange-200 flex justify-between items-center cursor-pointer" onclick='openReminder(${JSON.stringify(x).replace(/"/g, "&quot;")})'>
-                    <div class="flex items-center gap-2">${x.color&&x.color!=='NONE' ? `<div class="w-2.5 h-2.5 rounded-full shadow-sm" style="background-color: ${x.color}"></div>`:''}<b>${x.text}</b></div><span>✏️</span></div>`).join('');
+                html += r.map(x => `<div class="bg-orange-50 text-orange-900 p-3 rounded-xl border border-orange-200 flex justify-between items-center cursor-pointer" onclick="openReminderById(${encArg(x.id)})">
+                    <div class="flex items-center gap-2">${x.color&&x.color!=='NONE' ? `<div class="w-2.5 h-2.5 rounded-full shadow-sm" style="background-color: ${safeColor(x.color)}"></div>`:''}<b>${esc(x.text)}</b></div><span>✏️</span></div>`).join('');
             }
             if(n.length > 0) {
                 html += `<p class="text-[10px] font-black opacity-30 uppercase mt-4">Compras / Notas</p>`;
-                html += n.map(x => `<div class="bg-white text-black p-3 rounded-xl border border-gray-200 shadow-sm cursor-pointer active:scale-95 transition flex justify-between" onclick='openDetail(${JSON.stringify(x).replace(/"/g, "&quot;")}, false)'>
-                    <div class="flex items-center gap-2">${(x.color&&x.color!=='NONE'&&db.cfg.useColors) ? `<div class="w-2.5 h-2.5 rounded-full shadow-sm" style="background-color: ${x.color}"></div>`:''}<b>${x.store}</b></div>
+                html += n.map(x => `<div class="bg-white text-black p-3 rounded-xl border border-gray-200 shadow-sm cursor-pointer active:scale-95 transition flex justify-between" onclick="openDetailById(${encArg(x.id)}, false)">
+                    <div class="flex items-center gap-2">${(x.color&&x.color!=='NONE'&&db.cfg.useColors) ? `<div class="w-2.5 h-2.5 rounded-full shadow-sm" style="background-color: ${safeColor(x.color)}"></div>`:''}<b>${esc(x.store)}</b></div>
                     <span class="font-black text-emerald-600">R$ ${parseFloat(x.val).toLocaleString('pt-BR',{minimumFractionDigits:2})}</span>
                 </div>`).join('');
             }
             if(fixed.length > 0) {
                 html += `<p class="text-[10px] font-black opacity-30 uppercase mt-4">Despesas Fixas</p>`;
                 html += fixed.map(fx => `
-                    <div class="p-3 rounded-xl border flex justify-between items-center cursor-pointer active:scale-95 transition" style="border-color: ${fx.color}44; background-color: ${fx.color}11" onclick="openFixed(); editFixedExpense(${fx.id}); closeMod('mod-day-details')">
-                        <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full shadow-sm" style="background-color: ${fx.color}"></div><div><p class="font-black text-sm text-black">${fx.name}</p><p class="text-[10px] font-bold opacity-60 text-black uppercase">R$ ${parseFloat(fx.val).toFixed(2)}</p></div></div>
+                    <div class="p-3 rounded-xl border flex justify-between items-center cursor-pointer active:scale-95 transition" style="border-color: ${fx.color}44; background-color: ${safeColor(fx.color)}11" onclick="openFixed(); editFixedExpense(${encArg(fx.id)}); closeMod('mod-day-details')">
+                        <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full shadow-sm" style="background-color: ${safeColor(fx.color)}"></div><div><p class="font-black text-sm text-black">${esc(fx.name)}</p><p class="text-[10px] font-bold opacity-60 text-black uppercase">R$ ${parseFloat(fx.val).toFixed(2)}</p></div></div>
                         <span class="text-xs">✏️</span>
                     </div>`).join('');
             }
             if(!html) html = "<p class='text-center opacity-30 py-4 font-bold uppercase text-xs'>Nenhum registro no dia</p>";
             
             document.getElementById('day-details-list').innerHTML = html;
-            document.getElementById('mod-day-details').classList.add('active');
+            openModal('mod-day-details');
         }
 
         // --- LEMBRETES ---
@@ -1042,38 +1212,41 @@
             document.getElementById('r-date').value = rem ? rem.date : "";
             document.getElementById('r-show-cal').checked = rem ? !!rem.showOnCal : true;
             document.getElementById('r-color').value = rem ? rem.color || '#f59e0b' : '#f59e0b';
-            document.getElementById('mod-reminder').classList.add('active');
+            openModal('mod-reminder');
         }
         function doSaveReminder() {
             const txt = document.getElementById('r-text').value, dt = document.getElementById('r-date').value;
             const sc = document.getElementById('r-show-cal').checked, rc = document.getElementById('r-color').value;
-            if(!txt) return alert("Preencha o lembrete");
+            if(!txt) return toast("Preencha o lembrete.","warning");
             const data = { id: editingId || Date.now(), text: txt, date: dt, showOnCal: sc, color: rc };
-            if(editingId) { const i = db.reminders.findIndex(r => r.id === editingId); db.reminders[i] = data; }
+            if(editingId) { const i = db.reminders.findIndex(r => String(r.id) === String(editingId)); db.reminders[i] = data; }
             else { db.reminders.push(data); }
-            save(); closeMod('mod-reminder'); renderReminders(); renderCalendar();
+            if(!save()) return; closeMod('mod-reminder'); toast('Lembrete salvo.'); renderReminders(); renderCalendar();
         }
         function renderReminders() {
             const list = document.getElementById('reminder-list'); list.innerHTML = "";
             db.reminders.sort((a,b) => new Date(a.date) - new Date(b.date)).forEach(r => {
                 list.innerHTML += `<div class="card p-4 flex justify-between items-center border hover:border-gray-300">
-                    <div class="flex-1" onclick='openReminder(${JSON.stringify(r)})' style="cursor:pointer">
+                    <div class="flex-1" onclick="openReminderById(${encArg(r.id)})" style="cursor:pointer">
                         <div class="flex items-center gap-2 mb-1">
-                            ${r.showOnCal && r.color ? `<div class="w-2.5 h-2.5 rounded-full shadow-sm" style="background-color: ${r.color}"></div>` : ''}
-                            <p class="font-black text-sm">${r.text}</p>
+                            ${r.showOnCal && r.color ? `<div class="w-2.5 h-2.5 rounded-full shadow-sm" style="background-color: ${safeColor(r.color)}"></div>` : ''}
+                            <p class="font-black text-sm">${esc(r.text)}</p>
                         </div>
                         <p class="text-[9px] font-bold opacity-50 uppercase">${formatDate(r.date)} ${r.showOnCal?'| Na Agenda':''}</p>
                     </div>
                     <div class="flex gap-2">
-                        <button onclick="openReminder(${JSON.stringify(r).replace(/"/g, '&quot;')})" class="text-blue-500 bg-blue-50 w-8 h-8 rounded-full text-xs shadow-sm">✏️</button>
-                        <button onclick="delRem(${r.id})" class="text-red-500 bg-red-50 w-8 h-8 rounded-full text-xs shadow-sm">🗑️</button>
+                        <button onclick="openReminderById(${encArg(r.id)})" aria-label="Editar lembrete" class="text-blue-500 bg-blue-50 w-8 h-8 rounded-full text-xs shadow-sm">✏️</button>
+                        <button onclick="delRem(${encArg(r.id)})" aria-label="Excluir lembrete" class="text-red-500 bg-red-50 w-8 h-8 rounded-full text-xs shadow-sm">🗑️</button>
                     </div>
                 </div>`;
             });
         }
-        function delRem(id) { 
-            if(confirm('Tem certeza que deseja deletar permanentemente este lembrete?')) {
-                db.reminders = db.reminders.filter(r => r.id !== id); save(); renderReminders(); renderCalendar();
+        async function delRem(idEnc) {
+            const id=decArg(idEnc);
+            if(await confirmAction('Excluir este lembrete?',{title:'Excluir lembrete',okLabel:'Excluir'})) {
+                const idx=db.reminders.findIndex(r=>String(r.id)===String(id)); const removed=db.reminders[idx];
+                db.reminders.splice(idx,1); save(); renderReminders(); renderCalendar();
+                toast('Lembrete excluído.','success','Desfazer',()=>{db.reminders.splice(idx,0,removed); save(); renderReminders(); renderCalendar();});
             }
         }
 
@@ -1090,14 +1263,14 @@
 
             currentPhotos = v ? [...(v.photos||[])] : [];
             renderPhotoGallery('v-photo-gallery');
-            document.getElementById('mod-voucher').classList.add('active');
+            openModal('mod-voucher');
         }
         function doSaveVoucher() {
             const data = { id: editingId || Date.now(), store: document.getElementById('v-store').value, val: document.getElementById('v-val').value, code: document.getElementById('v-code').value, dateGen: getRawDate('v-dateGen'), dateExp: getRawDate('v-dateExp'), photos: currentPhotos, used: editingId ? db.vouchers.find(x=>x.id===editingId).used : false };
-            if(!data.store || !data.val) return alert("Preencha Loja e Valor");
-            if(editingId) { const i = db.vouchers.findIndex(v => v.id === editingId); db.vouchers[i] = data; }
+            if(!data.store || !data.val) return toast("Preencha Loja e Valor do voucher.","warning");
+            if(editingId) { const i = db.vouchers.findIndex(v => String(v.id) === String(editingId)); db.vouchers[i] = data; }
             else { db.vouchers.push(data); }
-            save(); closeMod('mod-voucher'); renderVouchers();
+            if(!save()) return; closeMod('mod-voucher'); toast('Voucher salvo.'); renderVouchers();
         }
         function renderVouchers() {
             const list = document.getElementById('voucher-list'); list.innerHTML = "";
@@ -1152,20 +1325,20 @@
 
                     <div class="flex justify-between items-start mb-2">
                         <div class="flex items-center gap-3">
-                            <input type="checkbox" onchange="toggleVoucher(${v.id})" ${v.used ? 'checked' : ''} class="w-6 h-6 accent-blue-500 rounded cursor-pointer">
-                            <div class="cursor-pointer active:scale-95 transition" onclick='openDetail(${JSON.stringify(v).replace(/"/g, "&quot;")}, true)'>
-                                <p class="font-black text-sm voucher-store-name ${v.used ? 'line-through' : ''}">${v.store}</p>
+                            <input type="checkbox" onchange="toggleVoucher(${encArg(v.id)})" aria-label="Marcar voucher como utilizado" ${v.used ? 'checked' : ''} class="w-6 h-6 accent-blue-500 rounded cursor-pointer">
+                            <div class="cursor-pointer active:scale-95 transition" onclick="openDetailById(${encArg(v.id)}, true)">
+                                <p class="font-black text-sm voucher-store-name ${v.used ? 'line-through' : ''}">${esc(v.store)}</p>
                                 <p class="text-blue-600 font-black text-lg">R$ ${parseFloat(v.val).toLocaleString('pt-BR',{minimumFractionDigits:2})}</p>
                             </div>
                         </div>
                         <div class="flex flex-col gap-2">
-                            <button onclick="openVoucher(${JSON.stringify(v).replace(/"/g, '&quot;')})" class="text-blue-500 bg-blue-50 w-8 h-8 rounded-full text-xs shadow-sm">✏️</button>
-                            <button onclick="delVoucher(${v.id})" class="text-red-500 bg-red-50 w-8 h-8 rounded-full text-xs shadow-sm">🗑️</button>
+                            <button onclick="openVoucherById(${encArg(v.id)})" aria-label="Editar voucher" class="text-blue-500 bg-blue-50 w-8 h-8 rounded-full text-xs shadow-sm">✏️</button>
+                            <button onclick="delVoucher(${encArg(v.id)})" aria-label="Excluir voucher" class="text-red-500 bg-red-50 w-8 h-8 rounded-full text-xs shadow-sm">🗑️</button>
                         </div>
                     </div>
-                    <div class="bg-gray-100 p-2 rounded-xl text-center cursor-pointer active:scale-95 transition border" onclick="openBarcodeModal('${v.code||''}', '${v.store}')">
+                    <div class="bg-gray-100 p-2 rounded-xl text-center cursor-pointer active:scale-95 transition border" onclick="openBarcodeModal('${v.code||''}', '${esc(v.store)}')">
                         <canvas id="thumb-bc-${v.id}" class="w-full h-12 object-contain mix-blend-multiply opacity-80"></canvas>
-                        <p class="text-[10px] font-mono font-black tracking-widest mt-1 text-gray-600">${v.code || 'SEM CÓDIGO'}</p>
+                        <p class="text-[10px] font-mono font-black tracking-widest mt-1 text-gray-600">${esc(v.code || 'SEM CÓDIGO')}</p>
                     </div>
                     <div class="flex justify-between mt-3 text-[9px] font-bold opacity-50 uppercase">
                         <span>Emissão: ${formatDate(v.dateGen)}</span>
@@ -1176,9 +1349,14 @@
             });
             document.getElementById('v-f-summary').innerText = `Total: R$ ${total.toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
         }
-        function toggleVoucher(id) { const i = db.vouchers.findIndex(v => v.id === id); db.vouchers[i].used = !db.vouchers[i].used; save(); renderVouchers(); }
-        function delVoucher(id) { 
-            if(confirm('Tem certeza que deseja deletar permanentemente este voucher?')) { db.vouchers = db.vouchers.filter(v => v.id !== id); save(); renderVouchers(); }
+        function toggleVoucher(idEnc) { const id=decArg(idEnc); const i = db.vouchers.findIndex(v => String(v.id) === String(id)); if(i<0) return; db.vouchers[i].used = !db.vouchers[i].used; save(); renderVouchers(); }
+        async function delVoucher(idEnc) {
+            const id=decArg(idEnc);
+            if(await confirmAction('Excluir este voucher?',{title:'Excluir voucher',okLabel:'Excluir'})) {
+                const idx=db.vouchers.findIndex(v=>String(v.id)===String(id)); const removed=db.vouchers[idx];
+                db.vouchers.splice(idx,1); save(); renderVouchers(); renderReports();
+                toast('Voucher excluído.','success','Desfazer',()=>{db.vouchers.splice(idx,0,removed); save(); renderVouchers(); renderReports();});
+            }
         }
         function clearVoucherFilters() {
             document.getElementById('v-f-store').value = '';
@@ -1188,7 +1366,7 @@
         }
 
         // --- RELATÓRIOS ---
-        function toggleReportMode(m) { reportMode = m; renderReports(); }
+        function toggleReportMode(m) { reportMode = m; document.getElementById('btn-rep-compras').setAttribute('aria-pressed', String(m==='compras')); document.getElementById('btn-rep-vouchers').setAttribute('aria-pressed', String(m==='vouchers')); renderReports(); }
         function renderReports() {
             const list = document.getElementById('rep-list'); list.innerHTML = ""; let total = 0;
             const storeF = document.getElementById('f-store').value.toLowerCase();
@@ -1200,10 +1378,10 @@
             document.getElementById('btn-rep-compras').className = reportMode === 'compras' ? 'flex-1 py-2 bg-emerald-500 text-white rounded-xl text-[10px] font-bold uppercase shadow-inner' : 'flex-1 py-2 bg-gray-200 text-gray-500 rounded-xl text-[10px] font-bold uppercase shadow-sm';
             document.getElementById('btn-rep-vouchers').className = reportMode === 'vouchers' ? 'flex-1 py-2 bg-blue-500 text-white rounded-xl text-[10px] font-bold uppercase shadow-inner' : 'flex-1 py-2 bg-gray-200 text-gray-500 rounded-xl text-[10px] font-bold uppercase shadow-sm';
             
-            document.getElementById('f-pay').style.display = reportMode === 'compras' ? 'block' : 'none';
-            document.getElementById('f-user').style.display = reportMode === 'compras' ? 'block' : 'none';
-            document.getElementById('f-color').style.display = (reportMode === 'compras' && db.cfg.useColors) ? 'block' : 'none';
-            document.getElementById('f-v-status').style.display = reportMode === 'vouchers' ? 'block' : 'none';
+            document.getElementById('f-pay').classList.toggle('hidden', reportMode !== 'compras');
+            document.getElementById('f-user').classList.toggle('hidden', reportMode !== 'compras');
+            document.getElementById('f-color').classList.toggle('hidden', !(reportMode === 'compras' && db.cfg.useColors));
+            document.getElementById('f-v-status').classList.toggle('hidden', reportMode !== 'vouchers');
 
             if(reportMode === 'compras') {
                 db.notes.filter(n => {
@@ -1213,12 +1391,12 @@
                     return n.store.toLowerCase().includes(storeF) && (!dateF || n.date.startsWith(dateF)) && (!userF || n.user === userF) && (!payF || n.method === payF) && matchCol;
                 }).reverse().forEach(n => {
                     total += parseFloat(n.val);
-                    list.innerHTML += `<div class="card p-4 border cursor-pointer active:scale-95 transition" onclick='openDetail(${JSON.stringify(n).replace(/"/g, '&quot;')}, false)'>
-                        <div class="flex justify-between text-[9px] font-bold opacity-40 mb-1 uppercase"><span>${formatDate(n.date)}</span><span>${n.user} | ${n.method}</span></div>
+                    list.innerHTML += `<div class="card p-4 border cursor-pointer active:scale-95 transition" onclick="openDetailById(${encArg(n.id)}, false)">
+                        <div class="flex justify-between text-[9px] font-bold opacity-40 mb-1 uppercase"><span>${formatDate(n.date)}</span><span>${esc(n.user)} | ${esc(n.method)}</span></div>
                         <div class="flex justify-between items-center">
                             <div class="flex items-center gap-2">
-                                ${(n.color && n.color !== 'NONE' && db.cfg.useColors) ? `<div class="w-3 h-3 rounded-full shadow-sm" style="background-color: ${n.color}"></div>` : ''}
-                                <p class="font-black text-sm">${n.store}</p>
+                                ${(n.color && n.color !== 'NONE' && db.cfg.useColors) ? `<div class="w-3 h-3 rounded-full shadow-sm" style="background-color: ${safeColor(n.color)}"></div>` : ''}
+                                <p class="font-black text-sm">${esc(n.store)}</p>
                             </div>
                             <p class="font-black text-emerald-600">R$ ${parseFloat(n.val).toLocaleString('pt-BR',{minimumFractionDigits:2})}</p>
                         </div>
@@ -1262,15 +1440,15 @@
                         <div class="absolute top-2 right-2 bg-emerald-500/20 text-emerald-700 text-[8px] font-black px-2 py-0.5 rounded tracking-widest uppercase pointer-events-none">Disponível</div>
                         ` : ''}
 
-                        <div class="flex justify-between items-center mb-2 cursor-pointer active:scale-95 transition" onclick='openDetail(${JSON.stringify(v).replace(/"/g, '&quot;')}, true)'>
+                        <div class="flex justify-between items-center mb-2 cursor-pointer active:scale-95 transition" onclick="openDetailById(${encArg(v.id)}, true)">
                             <div>
-                                <p class="font-black text-sm voucher-store-name ${v.used ? 'line-through' : ''}">${v.store}</p>
+                                <p class="font-black text-sm voucher-store-name ${v.used ? 'line-through' : ''}">${esc(v.store)}</p>
                                 <p class="font-black text-blue-600 text-lg">R$ ${parseFloat(v.val).toLocaleString('pt-BR',{minimumFractionDigits:2})}</p>
                             </div>
                         </div>
-                        <div class="bg-gray-100 p-2 rounded-xl text-center cursor-pointer active:scale-95 transition border" onclick="openBarcodeModal('${v.code||''}', '${v.store}')">
+                        <div class="bg-gray-100 p-2 rounded-xl text-center cursor-pointer active:scale-95 transition border" onclick="openBarcodeModal('${v.code||''}', '${esc(v.store)}')">
                             <canvas id="rep-thumb-bc-${v.id}" class="w-full h-10 object-contain mix-blend-multiply opacity-80"></canvas>
-                            <p class="text-[10px] font-mono font-black tracking-widest mt-1 text-gray-600">${v.code || 'SEM CÓDIGO'}</p>
+                            <p class="text-[10px] font-mono font-black tracking-widest mt-1 text-gray-600">${esc(v.code || 'SEM CÓDIGO')}</p>
                         </div>
                     </div>`;
                     setTimeout(() => { if(v.code) drawBarcode(`rep-thumb-bc-${v.id}`, v.code); }, 0);
@@ -1302,19 +1480,19 @@
                     if(colF === 'NONE') matchCol = !n.color || n.color === 'NONE'; else if(colF) matchCol = n.color === colF;
                     return n.store.toLowerCase().includes(storeF) && (!dateF || n.date.startsWith(dateF)) && (!userF || n.user === userF) && (!payF || n.method === payF) && matchCol;
                 }).forEach(n => {
-                    csv += `${formatDate(n.date)};"${n.store}";${parseFloat(n.val).toFixed(2).replace('.',',')};"${n.method}";"${n.user}";"${n.color||'NONE'}"\n`;
+                    csv += `${formatDate(n.date)};"${esc(n.store)}";${parseFloat(n.val).toFixed(2).replace('.',',')};"${esc(n.method)}";"${esc(n.user)}";"${n.color||'NONE'}"\n`;
                 });
             } else {
                 csv += "Estabelecimento;Valor;Codigo;Emissao;Validade;Usado\n";
                 db.vouchers.filter(v => v.store.toLowerCase().includes(storeF)).forEach(v => {
-                    csv += `"${v.store}";${parseFloat(v.val).toFixed(2).replace('.',',')};"${v.code||''}";${formatDate(v.dateGen)};${formatDate(v.dateExp)};${v.used?'SIM':'NAO'}\n`;
+                    csv += `"${esc(v.store)}";${parseFloat(v.val).toFixed(2).replace('.',',')};"${v.code||''}";${formatDate(v.dateGen)};${formatDate(v.dateExp)};${v.used?'SIM':'NAO'}\n`;
                 });
             }
             const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a"); a.href = url;
             a.download = `Soberania_${reportMode}_${new Date().toISOString().slice(0,10)}.csv`;
-            a.click();
+            a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); toast('CSV exportado.');
         }
 
         function printModal() {
@@ -1326,18 +1504,18 @@
             const cleanKey = key.replace(/\D/g, '');
             try {
                 if (navigator.clipboard && window.isSecureContext) {
-                    await navigator.clipboard.writeText(cleanKey); alert('Chave copiada (apenas números)!');
+                    await navigator.clipboard.writeText(cleanKey); toast('Chave copiada (apenas números).');
                 } else {
                     let textArea = document.createElement("textarea"); textArea.value = cleanKey;
                     textArea.style.position = "fixed"; textArea.style.left = "-999999px"; textArea.style.top = "-999999px";
                     document.body.appendChild(textArea); textArea.focus(); textArea.select();
-                    document.execCommand('copy'); textArea.remove(); alert('Chave copiada (apenas números)!');
+                    document.execCommand('copy'); textArea.remove(); toast('Chave copiada (apenas números).');
                 }
-            } catch (err) { alert('Erro ao copiar. Selecione e copie manualmente.'); }
+            } catch (err) { toast('Erro ao copiar. Selecione e copie manualmente.','error'); }
         };
         window.zoomImg = function(src) {
             document.getElementById('full-img-view').src = src;
-            document.getElementById('mod-full-img').classList.add('active');
+            openModal('mod-full-img');
         };
         
         function getLegendName(colHex) {
@@ -1346,7 +1524,7 @@
             return f ? f.label : 'Cor Personalizada';
         }
 
-        function openDetail(item, isVoucher) {
+        function openDetail(item, isVoucher) { currentDetailItem=item;
             const content = document.getElementById('detail-content');
             const actions = document.getElementById('detail-actions');
             
@@ -1354,95 +1532,91 @@
                 content.innerHTML = `
                     <div class="text-center mb-6">
                         <div class="inline-block bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-[10px] font-black uppercase mb-2 border border-emerald-200">Comprovante de Compra / Nota</div>
-                        <h2 class="text-2xl font-black text-gray-800">${item.store}</h2>
+                        <h2 class="text-2xl font-black text-gray-800">${esc(item.store)}</h2>
                         <p class="text-4xl font-black text-emerald-600 mt-2 tracking-tighter border-b pb-4 mb-4">R$ ${parseFloat(item.val).toLocaleString('pt-BR', {minimumFractionDigits: 2})}</p>
                     </div>
                     <div class="space-y-4 text-sm px-2">
                         <div class="flex justify-between border-b border-gray-100 pb-2"><span class="opacity-40 font-bold uppercase text-[10px]">Data</span><span class="font-black text-gray-800">${formatDate(item.date)}</span></div>
-                        <div class="flex justify-between border-b border-gray-100 pb-2"><span class="opacity-40 font-bold uppercase text-[10px]">Pagamento</span><span class="font-black text-gray-800">${item.method}</span></div>
-                        <div class="flex justify-between border-b border-gray-100 pb-2"><span class="opacity-40 font-bold uppercase text-[10px]">Instituição</span><span class="font-black text-gray-800">${item.bank || '---'}</span></div>
-                        <div class="flex justify-between border-b border-gray-100 pb-2"><span class="opacity-40 font-bold uppercase text-[10px]">Responsável</span><span class="font-black text-gray-800">${item.user}</span></div>
-                        ${db.cfg.useColors ? `<div class="flex justify-between border-b border-gray-100 pb-2 items-center"><span class="opacity-40 font-bold uppercase text-[10px]">Cor / Categoria</span><div class="flex items-center gap-2"><span class="font-black text-gray-800 text-xs">${getLegendName(item.color)}</span> ${(item.color&&item.color!=='NONE')?`<div class="w-3 h-3 rounded-full border shadow-sm" style="background-color: ${item.color}"></div>`:''}</div></div>` : ''}
+                        <div class="flex justify-between border-b border-gray-100 pb-2"><span class="opacity-40 font-bold uppercase text-[10px]">Pagamento</span><span class="font-black text-gray-800">${esc(item.method)}</span></div>
+                        <div class="flex justify-between border-b border-gray-100 pb-2"><span class="opacity-40 font-bold uppercase text-[10px]">Instituição</span><span class="font-black text-gray-800">${esc(item.bank || '---')}</span></div>
+                        <div class="flex justify-between border-b border-gray-100 pb-2"><span class="opacity-40 font-bold uppercase text-[10px]">Responsável</span><span class="font-black text-gray-800">${esc(item.user)}</span></div>
+                        ${db.cfg.useColors ? `<div class="flex justify-between border-b border-gray-100 pb-2 items-center"><span class="opacity-40 font-bold uppercase text-[10px]">Cor / Categoria</span><div class="flex items-center gap-2"><span class="font-black text-gray-800 text-xs">${esc(getLegendName(item.color))}</span> ${(item.color&&item.color!=='NONE')?`<div class="w-3 h-3 rounded-full border shadow-sm" style="background-color: ${safeColor(item.color)}"></div>`:''}</div></div>` : ''}
                         <div class="pt-2 break-inside-avoid">
                             <span class="opacity-40 font-bold uppercase text-[10px]">Chave NFC-e</span>
                             <div class="flex items-center gap-2 mt-1 no-print">
-                                <p class="font-mono text-[11px] font-black break-all bg-gray-50 p-3 rounded-xl flex-1 border border-gray-200 text-gray-700">${item.key || 'Não informada'}</p>
-                                ${item.key ? `<button onclick="copyKey('${item.key}')" class="bg-emerald-500 text-white p-3 rounded-xl text-xs shadow-md">📋</button>` : ''}
+                                <p class="font-mono text-[11px] font-black break-all bg-gray-50 p-3 rounded-xl flex-1 border border-gray-200 text-gray-700">${esc(item.key || 'Não informada')}</p>
+                                ${item.key ? `<button onclick="copyKey(${encArg(item.key)})" aria-label="Copiar chave NFC-e" class="bg-emerald-500 text-white p-3 rounded-xl text-xs shadow-md">📋</button>` : ''}
                             </div>
-                            <p class="font-mono text-[11px] font-black break-all bg-white p-2 rounded border border-gray-300 text-black mt-2 print-only">${item.key || 'Não informada'}</p>
+                            <p class="font-mono text-[11px] font-black break-all bg-white p-2 rounded border border-gray-300 text-black mt-2 print-only">${esc(item.key || 'Não informada')}</p>
                             <div class="mt-4 text-center no-print">
-                                <a href="https://sat.sef.sc.gov.br/tax.NET/Sat.Dfe.NFCe.Web/Consultas/ConsultaPublicaNFCe.aspx" target="_blank" class="text-xs text-emerald-600 font-black underline italic">Acessar site SEF/SC da sua nota</a>
+                                ${item.key ? `<a href="${esc(nfceConsultUrl(item.key))}" target="_blank" rel="noopener" class="text-xs text-emerald-600 font-black underline italic">Consultar NFC-e (${esc(parseAccessKey(item.key).uf || 'portal nacional')})</a><p class="text-[10px] font-bold opacity-50 mt-1">${esc(parseAccessKey(item.key).valid ? 'Chave válida pelo dígito verificador.' : parseAccessKey(item.key).error)}</p>` : '<span class="text-xs font-bold opacity-50">Sem chave informada.</span>'}
                             </div>
                         </div>
                     </div>
                     <div class="mt-6 space-y-4">
-                        ${(item.photos||[]).map(p => `<img src="${p}" class="w-full rounded-2xl shadow-md border border-gray-200 cursor-pointer active:opacity-80 transition hover:shadow-lg" onclick="zoomImg('${p}')">`).join('')}
+                        ${(item.photos||[]).map((p,i) => safeImg(p) ? `<img src="${safeImg(p)}" alt="Foto anexada ${i+1}" class="w-full rounded-2xl shadow-md border border-gray-200 cursor-pointer active:opacity-80 transition hover:shadow-lg" onclick="zoomDetailPhoto(${i})">` : '').join('')}
+                        ${(item.photos||[]).length ? `<button onclick="removeDetailPhotos(${encArg(item.id)}, ${isVoucher})" class="w-full p-3 bg-red-50 text-red-600 border border-red-200 rounded-xl font-black text-xs uppercase no-print">Remover fotos (manter registro e chave)</button>` : ''}
                     </div>
                 `;
                 actions.innerHTML = `
-                    <button onclick="closeMod('mod-detail'); openEntry(${JSON.stringify(item).replace(/"/g, '&quot;')})" class="w-full p-3 bg-blue-50 text-blue-700 border border-blue-200 rounded-xl font-black text-sm uppercase shadow-sm">✏️ Editar Nota</button>
-                    <button onclick="deleteDirectly('note', ${item.id})" class="w-full p-3 bg-red-50 text-red-600 border border-red-200 rounded-xl font-black text-sm uppercase shadow-sm">🗑️ Excluir Permanentemente</button>
+                    <button onclick="closeMod('mod-detail'); openEntryById(${encArg(item.id)})" class="w-full p-3 bg-blue-50 text-blue-700 border border-blue-200 rounded-xl font-black text-sm uppercase shadow-sm">✏️ Editar Nota</button>
+                    <button onclick="deleteDirectly('note', ${encArg(item.id)})" class="w-full p-3 bg-red-50 text-red-600 border border-red-200 rounded-xl font-black text-sm uppercase shadow-sm">🗑️ Excluir Permanentemente</button>
                 `;
             } else {
                 content.innerHTML = `
                     <div class="text-center mb-6">
                         <div class="inline-block bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-[10px] font-black uppercase mb-2 border border-blue-200">Voucher / Vale</div>
-                        <h2 class="text-2xl font-black text-gray-800">${item.store}</h2>
+                        <h2 class="text-2xl font-black text-gray-800">${esc(item.store)}</h2>
                         <p class="text-4xl font-black text-blue-600 mt-2 tracking-tighter border-b pb-4 mb-4">R$ ${parseFloat(item.val).toLocaleString('pt-BR',{minimumFractionDigits:2})}</p>
                     </div>
                     <div class="space-y-4 text-sm px-2">
-                        <div class="flex justify-between border-b border-gray-100 pb-2"><span class="opacity-40 font-bold uppercase text-[10px]">Código</span><span class="font-mono font-black text-gray-800 bg-gray-100 px-2 py-0.5 rounded border">${item.code || '---'}</span></div>
+                        <div class="flex justify-between border-b border-gray-100 pb-2"><span class="opacity-40 font-bold uppercase text-[10px]">Código</span><span class="font-mono font-black text-gray-800 bg-gray-100 px-2 py-0.5 rounded border">${esc(item.code || '---')}</span></div>
                         <div class="flex justify-between border-b border-gray-100 pb-2"><span class="opacity-40 font-bold uppercase text-[10px]">Gerado em</span><span class="font-black text-gray-800">${formatDate(item.dateGen)}</span></div>
                         <div class="flex justify-between border-b border-gray-100 pb-2"><span class="opacity-40 font-bold uppercase text-[10px]">Expira em</span><span class="font-black text-red-600">${formatDate(item.dateExp)}</span></div>
                         <div class="flex justify-between border-b border-gray-100 pb-2"><span class="opacity-40 font-bold uppercase text-[10px]">Status</span><span class="font-black ${item.used ? 'text-gray-400 line-through' : 'text-emerald-600'}">${item.used ? 'USADO' : 'DISPONÍVEL'}</span></div>
                     </div>
                     <div class="mt-6 space-y-4">
-                        ${(item.photos||[]).map(p => `<img src="${p}" class="w-full rounded-2xl shadow-md border border-gray-200 cursor-pointer active:opacity-80 transition hover:shadow-lg" onclick="zoomImg('${p}')">`).join('')}
+                        ${(item.photos||[]).map((p,i) => safeImg(p) ? `<img src="${safeImg(p)}" alt="Foto anexada ${i+1}" class="w-full rounded-2xl shadow-md border border-gray-200 cursor-pointer active:opacity-80 transition hover:shadow-lg" onclick="zoomDetailPhoto(${i})">` : '').join('')}
+                        ${(item.photos||[]).length ? `<button onclick="removeDetailPhotos(${encArg(item.id)}, ${isVoucher})" class="w-full p-3 bg-red-50 text-red-600 border border-red-200 rounded-xl font-black text-xs uppercase no-print">Remover fotos (manter registro e chave)</button>` : ''}
                     </div>
                 `;
                 actions.innerHTML = `
-                    <button onclick="closeMod('mod-detail'); openVoucher(${JSON.stringify(item).replace(/"/g, '&quot;')})" class="w-full p-3 bg-blue-50 text-blue-700 border border-blue-200 rounded-xl font-black text-sm uppercase shadow-sm">✏️ Editar Voucher</button>
-                    <button onclick="deleteDirectly('voucher', ${item.id})" class="w-full p-3 bg-red-50 text-red-600 border border-red-200 rounded-xl font-black text-sm uppercase shadow-sm">🗑️ Excluir Permanentemente</button>
+                    <button onclick="closeMod('mod-detail'); openVoucherById(${encArg(item.id)})" class="w-full p-3 bg-blue-50 text-blue-700 border border-blue-200 rounded-xl font-black text-sm uppercase shadow-sm">✏️ Editar Voucher</button>
+                    <button onclick="deleteDirectly('voucher', ${encArg(item.id)})" class="w-full p-3 bg-red-50 text-red-600 border border-red-200 rounded-xl font-black text-sm uppercase shadow-sm">🗑️ Excluir Permanentemente</button>
                 `;
             }
-            document.getElementById('mod-detail').classList.add('active');
+            openModal('mod-detail');
         }
 
-        function deleteDirectly(type, id) {
-            if(!confirm("Tem certeza que deseja excluir permanentemente este registro? A ação não pode ser desfeita e ele sumirá de todos os lugares do sistema.")) return;
-            if(type === 'note') {
-                db.notes = db.notes.filter(x => x.id !== id);
-            } else {
-                db.vouchers = db.vouchers.filter(x => x.id !== id);
-            }
-            save(); closeMod('mod-detail');
-            renderHome(); renderCalendar(); renderReports();
+        async function deleteDirectly(type, idEnc) {
+            const id=decArg(idEnc);
+            if(!await confirmAction('Excluir este registro? Você poderá desfazer pelo aviso logo depois.',{title:'Excluir registro',okLabel:'Excluir'})) return;
+            const arr=type==='note'?db.notes:db.vouchers; const idx=arr.findIndex(x=>String(x.id)===String(id)); if(idx<0) return;
+            const removed=arr[idx]; arr.splice(idx,1); save(); closeMod('mod-detail');
+            renderHome(); renderCalendar(); renderReports(); renderVouchers();
             if(document.getElementById('mod-manage-notes').classList.contains('active')) renderManageNotes();
-            if(document.getElementById('mod-dash-details').classList.contains('active')) openDashDetails(); // refresh
+            toast('Registro excluído.','success','Desfazer',()=>{arr.splice(idx,0,removed); save(); renderHome(); renderCalendar(); renderReports(); renderVouchers(); if(document.getElementById('mod-manage-notes').classList.contains('active')) renderManageNotes();});
         }
 
         // --- BACKUP ---
         function exportData() {
-            const dataStr = JSON.stringify(db);
-            const blob = new Blob([dataStr], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `Soberania_1_0_Backup_${new Date().toISOString().slice(0,10)}.json`;
-            a.click();
+            const blob = new Blob([JSON.stringify(db)], { type: "application/json" });
+            const url = URL.createObjectURL(blob); const a = document.createElement("a");
+            a.href = url; a.download = `Soberania_1_1_Backup_${new Date().toISOString().slice(0,10)}.json`; a.click();
+            setTimeout(()=>URL.revokeObjectURL(url),1000); toast('Backup exportado.');
         }
         function importData(e) {
-            const file = e.target.files[0];
-            if(!file) return;
+            const file = e.target.files[0]; if(!file) return;
             const reader = new FileReader();
-            reader.onload = (ev) => {
+            reader.onload = async (ev) => {
                 try {
                     const imported = JSON.parse(ev.target.result);
-                    if(imported.notes && imported.cfg) {
-                        db = imported; save();
-                        alert("Backup importado com sucesso!"); location.reload();
-                    }
-                } catch(err) { alert("Arquivo inválido"); }
+                    if(!imported || typeof imported!=='object' || !Array.isArray(imported.notes) || !imported.cfg) throw new Error('formato');
+                    if(!await confirmAction('Importar este backup substituindo os dados atuais deste aparelho? Guarde um backup atual antes se tiver dúvida.',{title:'Importar backup',okLabel:'Importar',danger:false})) { e.target.value=''; return; }
+                    try { localStorage.setItem('sf_1000_antes_importar', JSON.stringify(db)); } catch(_){}
+                    db = migrateData(imported); if(!save()) return;
+                    toast('Backup importado com sucesso. Recarregando…'); setTimeout(()=>location.reload(),800);
+                } catch(err) { toast('Arquivo inválido: não parece um backup do Soberania. Nada foi alterado.','error'); e.target.value=''; }
             };
             reader.readAsText(file);
         }
@@ -1462,10 +1636,10 @@
             document.getElementById('n-color-sel').value = n ? (n.color || "NONE") : "NONE";
             
             currentPhotos = n ? [...(n.photos||[])] : [];
-            document.getElementById('pay-fields').style.display = db.cfg.pay ? 'block' : 'none';
-            document.getElementById('btn-del-note').style.display = n ? 'block' : 'none';
-            renderPhotoGallery('photo-gallery');
-            document.getElementById('mod-entry').classList.add('active');
+            document.getElementById('pay-fields').classList.toggle('hidden', !db.cfg.pay);
+            document.getElementById('btn-del-note').classList.toggle('hidden', !n);
+            renderPhotoGallery('photo-gallery'); formatNFCe(document.getElementById('n-key'));
+            openModal('mod-entry');
         }
         function doSave() {
             const data = { 
@@ -1475,34 +1649,36 @@
                 color: document.getElementById('n-color-sel').value,
                 photos: currentPhotos, user: db.profiles[currentUser].name 
             };
-            if(!data.date || !data.store || !data.val) return alert("Preencha Data, Estabelecimento e Valor.");
-            if(editingId) { const i = db.notes.findIndex(n => n.id === editingId); db.notes[i] = data; }
+            if(!data.date || !data.store || !data.val) return toast("Preencha Data, Estabelecimento e Valor.","warning");
+            if(data.key && !parseAccessKey(data.key).valid) toast('Atenção: '+parseAccessKey(data.key).error+' A nota foi salva mesmo assim para você corrigir depois.','warning');
+            if(editingId) { const i = db.notes.findIndex(n => String(n.id) === String(editingId)); db.notes[i] = data; }
             else { db.notes.push(data); }
-            save(); closeMod('mod-entry'); renderHome(); renderCalendar(); renderReports();
+            if(!save()) return; closeMod('mod-entry'); toast(editingId?'Nota atualizada.':'Nota salva.'); renderHome(); renderCalendar(); renderReports();
             if(document.getElementById('mod-manage-notes').classList.contains('active')) renderManageNotes();
         }
-        function delNote() {
-            if(confirm('ATENÇÃO: Tem certeza que deseja excluir permanentemente esta nota? Ela sumirá da Agenda e dos Relatórios.')) {
-                db.notes = db.notes.filter(n => n.id !== editingId);
-                save(); closeMod('mod-entry'); renderHome(); renderCalendar(); renderReports();
+        async function delNote() {
+            if(await confirmAction('Excluir esta nota? Ela sai da Agenda e dos Relatórios, com opção de desfazer.',{title:'Excluir nota',okLabel:'Excluir'})) {
+                const idx=db.notes.findIndex(n=>String(n.id)===String(editingId)); const removed=db.notes[idx];
+                db.notes.splice(idx,1); if(!save()) return; closeMod('mod-entry'); toast(editingId?'Nota atualizada.':'Nota salva.'); renderHome(); renderCalendar(); renderReports();
                 if(document.getElementById('mod-manage-notes').classList.contains('active')) renderManageNotes();
+                toast('Nota excluída.','success','Desfazer',()=>{db.notes.splice(idx,0,removed); save(); renderHome(); renderCalendar(); renderReports();});
             }
         }
 
         // --- UTILS ---
-        function setTheme(t) { document.body.className = t === 'green' ? '' : 'theme-'+t; localStorage.setItem('sf_theme', t); }
+        function setTheme(t) { document.body.className = t === 'green' ? '' : 'theme-'+t; localStorage.setItem('sf_theme', t); document.querySelectorAll('[data-theme-btn]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.themeBtn===t))); }
         function triggerInput(id) { document.getElementById(id).click(); }
-        function closeMod(id) { document.getElementById(id).classList.remove('active'); currentPhotos = []; editingId = null; }
+        function closeMod(id) { closeModal(id); if(id==='mod-entry'||id==='mod-voucher'){ currentPhotos = []; editingId = null; } }
         function saveCfg() { 
             db.cfg.pay = document.getElementById('cfg-pay').checked; 
             db.cfg.useColors = document.getElementById('cfg-colors').checked;
             db.cfg.budget = document.getElementById('cfg-budget').value || 2800.00; 
             save(); updateColorSelectors(); renderHome(); renderCalendar();
         }
-        function clearAll() { 
-            if(confirm("⚠ CUIDADO EXTREMO ⚠\n\nIsso irá Limpar TODOS os Dados do Sistema (Cache).\nTudo que foi registrado no sistema será destruído PERMANENTEMENTE e nada poderá ser recuperado se não foi realizado nenhum backup.\n\nVocê tem ABSOLUTA CERTEZA que deseja APAGAR TUDO?")) { 
-                localStorage.removeItem('sf_1000'); location.reload(); 
-            } 
+        async function clearAll() {
+            if(await confirmAction('Isso apaga TODOS os dados locais do Soberania neste aparelho. Exporte um backup antes se quiser guardar.\n\nDigite APAGAR para confirmar.',{title:'Limpar dados',okLabel:'Apagar tudo',requireText:'APAGAR'})) {
+                localStorage.removeItem('sf_1000'); toast('Dados locais apagados. Recarregando…','warning'); setTimeout(()=>location.reload(),700);
+            }
         }
 
         function handleImages(e, isVoucher = false) {
@@ -1524,8 +1700,28 @@
                 r.readAsDataURL(f);
             }
         }
-        function renderPhotoGallery(cid) { document.getElementById(cid).innerHTML = currentPhotos.map((p, i) => `<div class="photo-thumb border shadow-sm"><img src="${p}" class="w-full h-full object-cover rounded-lg"><button onclick="currentPhotos.splice(${i},1); renderPhotoGallery('${cid}')" class="remove-photo shadow">✕</button></div>`).join(''); }
+        function renderPhotoGallery(cid) {
+            document.getElementById(cid).innerHTML = currentPhotos.map((p, i) => safeImg(p) ? `<div class="photo-thumb border shadow-sm"><img src="${safeImg(p)}" alt="Foto anexada ${i+1}" class="w-full h-full object-cover rounded-lg"><button type="button" aria-label="Remover esta foto" onclick="currentPhotos.splice(${i},1); renderPhotoGallery('${cid}')" class="remove-photo shadow">✕</button></div>` : '').join('');
+            const btn=document.getElementById(cid==='photo-gallery'?'btn-remove-photos':'btn-remove-v-photos');
+            if(btn) btn.classList.toggle('hidden', currentPhotos.length===0);
+        }
+        function removeCurrentPhotos(cid) { const old=[...currentPhotos]; currentPhotos=[]; renderPhotoGallery(cid); toast('Fotos removidas deste formulário. A chave e o registro continuam.','success','Desfazer',()=>{currentPhotos=old; renderPhotoGallery(cid);}); }
+        let currentDetailItem=null;
+        function zoomDetailPhoto(i) { const p=currentDetailItem && (currentDetailItem.photos||[])[i]; if(p) zoomImg(p); }
+        async function removeDetailPhotos(idEnc,isVoucher) {
+            const id=decArg(idEnc); const arr=isVoucher?db.vouchers:db.notes; const item=arr.find(x=>String(x.id)===String(id)); if(!item) return;
+            if(!await confirmAction('Remover as fotos deste registro, mantendo valor, chave e demais dados?',{title:'Remover fotos',okLabel:'Remover fotos'})) return;
+            const old=[...(item.photos||[])]; item.photos=[]; save(); openDetail(item,isVoucher); renderHome(); renderReports(); renderVouchers();
+            toast('Fotos removidas. Registro e chave mantidos.','success','Desfazer',()=>{item.photos=old; save(); openDetail(item,isVoucher);});
+        }
+        function openDetailById(idEnc,isVoucher) { const id=decArg(idEnc); const item=(isVoucher?db.vouchers:db.notes).find(x=>String(x.id)===String(id)); if(item) openDetail(item,isVoucher); }
+        function openEntryById(idEnc) { const id=decArg(idEnc); const n=db.notes.find(x=>String(x.id)===String(id)); if(n) openEntry(n); }
+        function openVoucherById(idEnc) { const id=decArg(idEnc); const v=db.vouchers.find(x=>String(x.id)===String(id)); if(v) openVoucher(v); }
+        function openReminderById(idEnc) { const id=decArg(idEnc); const r=db.reminders.find(x=>String(x.id)===String(id)); if(r) openReminder(r); }
+        function openBarcodeById(idEnc) { const id=decArg(idEnc); const v=db.vouchers.find(x=>String(x.id)===String(id)); if(v) openBarcodeModal(v.code||'', v.store||'Voucher'); }
         
+        enhanceAccessibility();
+        setupPWA();
         renderGate();
     </script>
 </body>
