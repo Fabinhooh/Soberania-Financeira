@@ -185,3 +185,26 @@ foco em registrar as coisas.
 - Testes: harness 18 verificações (ordem/compactação/recolhido/persistência,
   histórico criar/editar/excluir/pagar/guardar/importar/ajustes, limite,
   filtros), `node --check`, servidor local 200, zero diálogos nativos.
+
+## Finanças 1.2 — estética única EMOHOUSE + um card minimizado
+
+- **Padrão visual único de todas as áreas** (tokens do Estoque): fundo
+  gradiente índigo/creme (`#eef2ff → #f7f5ff → #faf9fc`), cartões brancos
+  arredondados (raio 1.5rem, borda `rgba(99,102,241,.10)`, sombra
+  `0 8px 24px rgba(49,46,129,.07)`), índigo `#4f46e5` como cor principal,
+  fonte arredondada do sistema, botões/campos com raio 1rem e toque
+  mínimo de 44px, modais como folhas suaves e **bottom-sheet no celular**
+  (raio 1.75rem), foco visível `#818cf8`, modo escuro índigo profundo
+  (`#1b1e2e → #101218`, cartões `#1d2030`). Verde fica só como acento
+  financeiro discreto (valores positivos/disponível).
+- **Regra da tela inicial**: topo compacto, cartão do ciclo compacto,
+  Registrar gasto em destaque + Lançamento rápido/Colar cupom, e **UM
+  card minimizado “Detalhes e ferramentas”** recolhido por padrão com
+  todas as seções dentro como linhas internas (Resumo, Compromissos,
+  Caixinhas, Central de atenção, Entradas, Fechamentos, Assinaturas,
+  Custo da despensa, Consultar, Organizar, Ajustes). Nada de parede de
+  cartões. Estado aberto/fechado lembrado no aparelho (`sf_home_open`).
+- Histórico 🕘 mantido. Nenhuma função/dado/ID removido.
+- `sw.js` v1.2. Mesma tela replicada no hub (`emohouse-hub/financas/`);
+  hub/automações/mais usam os mesmos tokens em `shared/hub.css`
+  (`sw.js` do hub 1.2).
