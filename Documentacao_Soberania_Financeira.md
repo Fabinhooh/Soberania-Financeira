@@ -155,3 +155,33 @@ Limitações honestas da Parte 4: testes com stubs, sem aparelho/conta real; cus
 - **Parte 3 — Cupons completos**: ✅ entregue na v1.4 (colar cupom inteiro, destino Só Finanças / Só Despensa / Ambos com prévia, itens recolhíveis na nota, categorias separadas, chave contra duplicidade, fila offline; Tampermonkey único no repositório do Estoque).
 - **Parte 4 — Refinamentos financeiros**: ✅ entregue como **Finanças 1.0** (ver seção própria).
 - **Parte 5 — Sistema único EMOHOUSE (hub)**: depois das Finanças refinadas (1.0), unir Finanças + Despensa + Casa + Automações + Mais num sistema só, com login único. Navegação imaginada: **Casa, Finanças, Despensa, Automações, Mais**. O hub central **sempre mostra a escolha de área ao entrar — nunca volta direto para a última área usada**. Não começar antes da aprovação da Parte 4. (O Estoque também será renumerado 1.0 em tarefa separada.)
+
+## Finanças 1.1 — tela inicial enxuta + histórico de alterações
+
+Pedido de Fábio com prints (2026-12-19): informação demais na tela inicial;
+foco em registrar as coisas.
+
+- **Inicial enxuta**: topo compacto (foto/nome/sincronizado/trocar pessoa +
+  botão 🕘); as três bolas de tema saíram do topo e moram em **Ajustes →
+  Tema**. Cartão do ciclo compacto (gasto, disponível, dias restantes);
+  fixas/projeção/ritmo dentro de **Detalhes do ciclo** recolhido.
+- **Registrar em destaque**: Registrar gasto, Lançamento rápido e Colar cupom
+  inteiro logo após o cartão do ciclo.
+- **Blocos secundários em linhas compactas recolhidas por padrão** (Resumo,
+  Compromissos, Caixinhas, Central de atenção, Entradas, Fechamentos,
+  Assinaturas, Custo da despensa, Consultar/Organizar/Ajustes), com
+  valor-resumo pequeno à direita; só expandem ao clicar e **lembram
+  aberto/fechado neste aparelho** (`sf_home_open`). Legenda de cores saiu da
+  inicial (continua na Agenda/Relatórios).
+- **Histórico de alterações** (🕘 no topo e em Consultar): quem, quando, o
+  quê e valor — criar/editar/excluir nota, pagar/desmarcar fixa e parcela,
+  guardar/retirar caixinha, entrada, voucher usado, fechamento, categoria,
+  responsável, ajustes e importação agrupada. Nasce comparando a base a cada
+  `save()`; dados vindos da sincronização não viram alteração local. Guardado
+  em `db.history` no objeto sincronizado, limite de 300, migração segura,
+  **sem inventar passado** (começa na 1.1). Filtros por pessoa/tipo e busca.
+- `sw.js` v1.1. Mesma tela replicada no hub (`emohouse-hub/financas/`,
+  ponte de sessão e botão Hub mantidos; `sw.js` do hub também 1.1).
+- Testes: harness 18 verificações (ordem/compactação/recolhido/persistência,
+  histórico criar/editar/excluir/pagar/guardar/importar/ajustes, limite,
+  filtros), `node --check`, servidor local 200, zero diálogos nativos.

@@ -8,7 +8,7 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" href="icon-192.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="icon-192.svg">
-    <title>Finanças EMOHOUSE 1.0</title>
+    <title>Finanças EMOHOUSE 1.1</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         :root { --primary: #10b981; --bg: #ffffff; --text: #111827; --card: #f3f4f6; --u-color: #10b981; }
@@ -96,6 +96,12 @@
         .sf-overdue { border-color:#ef4444 !important; box-shadow:0 0 0 1px rgba(239,68,68,.35); }
         .sf-switch-row { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; cursor:pointer; }
         .sf-switch-row input { flex:none; }
+        /* 1.1 — tela inicial enxuta: linhas compactas recolhidas, foco em registrar */
+        details.sf-row { padding:0 14px; margin-bottom:8px; border-radius:1rem; box-shadow:none; }
+        details.sf-row > summary { min-height:44px; font-size:13px; }
+        details.sf-row[open] { padding-bottom:12px; }
+        #scr-home { padding-top:8px; }
+        #main-header { padding:10px 16px 4px; }
     </style>
 </head>
 <body>
@@ -103,7 +109,7 @@
     <!-- USER GATE -->
     <div id="user-gate" class="fixed inset-0 z-[2000] bg-white flex flex-col items-center justify-center p-8 text-black transition-opacity duration-300 no-print">
         <div class="mb-12 text-center">
-            <h2 class="text-4xl font-black text-emerald-600 tracking-tighter">Finanças<span class="text-gray-300 text-2xl ml-1">1.0</span></h2>
+            <h2 class="text-4xl font-black text-emerald-600 tracking-tighter">Finanças<span class="text-gray-300 text-2xl ml-1">1.1</span></h2>
             <p class="mt-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Finanças da casa EMOHOUSE</p>
         </div>
         <p id="syncStatus" class="mb-4 text-xs font-black text-emerald-700 bg-emerald-50 border border-emerald-100 px-4 py-2 rounded-full" aria-live="polite">🔐 Entre com sua conta</p>
@@ -188,7 +194,7 @@
     </div>
 
     <!-- HEADER -->
-    <header id="main-header" class="p-4 flex justify-between items-center hidden no-print">
+    <header id="main-header" class="flex justify-between items-center hidden no-print">
         <div class="flex items-center gap-3">
             <div id="user-avatar-container" class="u-avatar">--</div>
             <div>
@@ -196,11 +202,7 @@
                 <button id="btnSwitchUser" onclick="logout()" class="text-[9px] font-bold text-red-500 uppercase tracking-tighter">Trocar de pessoa ⇄</button><p id="syncStatusHeader" class="text-[9px] font-black text-emerald-600" aria-live="polite"></p>
             </div>
         </div>
-        <div class="flex gap-2">
-            <button onclick="setTheme('green')" data-theme-btn="green" aria-label="Tema verde" aria-pressed="true" class="w-11 h-11 bg-emerald-500 rounded-full border-4 border-white shadow"></button>
-            <button onclick="setTheme('blue')" data-theme-btn="blue" aria-label="Tema azul escuro" aria-pressed="false" class="w-11 h-11 bg-blue-600 rounded-full border-4 border-white shadow"></button>
-            <button onclick="setTheme('bw')" data-theme-btn="bw" aria-label="Tema preto e branco" aria-pressed="false" class="w-11 h-11 bg-black rounded-full border-4 border-white shadow"></button>
-        </div>
+        <button onclick="openHistory()" aria-label="Histórico de alterações" title="Histórico de alterações" class="w-11 h-11 rounded-full bg-gray-100 border text-lg flex-none">🕘</button>
     </header>
 
     <div id="accessBanner" class="hidden no-print mx-4 mt-3 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-black flex items-center justify-between gap-3" role="status" aria-live="polite">
@@ -211,84 +213,92 @@
     <main class="print-container">
         <!-- HOME -->
         <section id="scr-home" class="screen active">
-            <div id="home-color-legend" class="flex flex-wrap gap-2 mb-3"></div>
-            <div class="card p-5 mb-3 cursor-pointer active:scale-[0.99] transition" role="button" tabindex="0" aria-label="Abrir detalhes do orçamento do ciclo" onclick="openDashDetails()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDashDetails();}">
+            <div id="home-color-legend" class="hidden"></div>
+            <div class="card p-4 mb-2 cursor-pointer active:scale-[0.99] transition" role="button" tabindex="0" aria-label="Abrir detalhes do orçamento do ciclo" onclick="openDashDetails()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDashDetails();}">
                 <div class="flex justify-between text-[10px] font-bold opacity-50 mb-1 uppercase">
                     <span>Orçamento do ciclo</span>
                     <span id="days-to-close" class="text-emerald-600 font-black"></span>
                 </div>
                 <div class="mt-2">
-                    <h2 id="dash-total" class="text-4xl font-black text-emerald-500">R$ 0,00</h2>
+                    <h2 id="dash-total" class="text-3xl font-black text-emerald-500">R$ 0,00</h2>
                     <p id="dash-fraction" class="text-[12px] font-bold opacity-50"></p>
                 </div>
-                <div class="w-full h-3 bg-gray-200 rounded-full mt-4 overflow-hidden flex" role="img" aria-label="Barra do orçamento do ciclo">
+                <div class="w-full h-2 bg-gray-200 rounded-full mt-3 overflow-hidden flex" role="img" aria-label="Barra do orçamento do ciclo">
                     <div id="dash-bar" class="h-full bg-emerald-500 transition-all duration-500"></div>
                 </div>
-                <div class="flex justify-between mt-4 border-t border-gray-100 pt-4">
+                <div class="flex justify-between mt-3 border-t border-gray-100 pt-3">
                     <div><p class="text-[9px] uppercase font-bold opacity-40">Disponível</p><p id="dash-remaining" class="text-lg font-black">R$ 0,00</p></div>
                     <div class="text-right"><p class="text-[9px] uppercase font-bold opacity-40">Ciclo atual</p><p id="cycle-info" class="text-[10px] font-black opacity-80"></p></div>
                 </div>
-                <div class="grid grid-cols-2 gap-3 mt-4 border-t border-gray-100 pt-4">
+                <details id="cycle-details" class="sf-group mt-2" onclick="event.stopPropagation()">
+                    <summary class="text-[11px] uppercase opacity-60">Detalhes do ciclo</summary>
+                <div class="grid grid-cols-2 gap-3 mt-2 border-t border-gray-100 pt-3">
                     <div><p class="text-[9px] uppercase font-bold opacity-40">Despesas fixas do ciclo</p><p id="dash-fixed" class="text-base font-black">R$ 0,00</p></div>
                     <div class="text-right"><p class="text-[9px] uppercase font-bold opacity-40">Disponível após fixas</p><p id="dash-after-fixed" class="text-base font-black text-emerald-600">R$ 0,00</p></div>
                 </div>
                 <p id="dash-fixed-note" class="text-[10px] font-bold opacity-50 mt-2">As fixas aparecem separadas: o disponível principal continua sendo orçamento menos notas e parcelas do ciclo.</p>
                 <p id="cycle-meta" class="text-[11px] font-bold opacity-70 mt-2"></p>
                 <p id="dash-projection" class="text-[11px] font-bold opacity-70"></p>
+                </details>
             </div>
-            <div id="home-fixed-soon" class="mb-3"></div>
-            <details id="cycle-summary" class="card p-4 mb-3 sf-group">
-                <summary class="text-sm uppercase">Resumo do ciclo</summary>
+            <div class="space-y-2 mb-2">
+                <button onclick="openEntry()" class="w-full bg-emerald-500 text-white py-4 rounded-3xl font-black shadow-xl uppercase">Registrar gasto</button>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="openQuickLaunch()" class="bg-white text-emerald-700 border-2 border-emerald-500 py-3 rounded-3xl font-black shadow-md uppercase text-xs">⚡ Lançamento rápido</button>
+                    <button onclick="openPasteReceipt()" class="bg-teal-600 text-white py-3 rounded-3xl font-black shadow-md uppercase text-xs">🧾 Colar cupom inteiro</button>
+                </div>
+                <p id="pantryQueueInfo" class="hidden text-xs font-black text-amber-800 bg-amber-50 border border-amber-200 rounded-2xl p-3" role="status"></p>
+            </div>
+            <div id="home-fixed-soon" class="mb-2"></div>
+            <details id="cycle-summary" class="card sf-row sf-group">
+                <summary class="uppercase">Resumo do ciclo</summary>
                 <div id="cycle-summary-body" class="mt-2"></div>
             </details>
-            <details id="commitments-block" class="card p-4 mb-3 sf-group">
-                <summary class="text-sm uppercase"><span>Compromissos do ciclo</span><span id="commitments-total" class="text-emerald-600 normal-case"></span></summary>
+            <details id="commitments-block" class="card sf-row sf-group">
+                <summary class="uppercase"><span>Compromissos do ciclo</span><span id="commitments-total" class="text-emerald-600 normal-case"></span></summary>
                 <div id="commitments-body" class="mt-2"></div>
             </details>
-            <details id="reserves-block" class="card p-4 mb-3 sf-group">
-                <summary class="text-sm uppercase"><span>Caixinhas / Reserva</span><span id="reserves-total" class="text-emerald-600 normal-case"></span></summary>
+            <details id="reserves-block" class="card sf-row sf-group">
+                <summary class="uppercase"><span>Caixinhas / Reserva</span><span id="reserves-total" class="text-emerald-600 normal-case"></span></summary>
                 <div id="reserves-body" class="mt-2"></div>
                 <button onclick="openReserve()" class="w-full mt-3 bg-emerald-100 text-emerald-700 border border-emerald-200 py-3 rounded-2xl font-black text-xs uppercase">+ Nova caixinha</button>
             </details>
-            <details id="alerts-block" class="card p-4 mb-3 sf-group">
-                <summary class="text-sm uppercase"><span>Central de atenção</span><span id="alerts-count" class="text-amber-600 normal-case"></span></summary>
+            <details id="alerts-block" class="card sf-row sf-group">
+                <summary class="uppercase"><span>Central de atenção</span><span id="alerts-count" class="text-amber-600 normal-case"></span></summary>
                 <div id="alerts-body" class="mt-2"></div>
             </details>
-            <details id="incomes-block" class="card p-4 mb-3 sf-group">
-                <summary class="text-sm uppercase"><span>Entradas do ciclo</span><span id="incomes-total" class="text-emerald-600 normal-case"></span></summary>
+            <details id="incomes-block" class="card sf-row sf-group">
+                <summary class="uppercase"><span>Entradas do ciclo</span><span id="incomes-total" class="text-emerald-600 normal-case"></span></summary>
                 <div id="incomes-body" class="mt-2"></div>
                 <button onclick="openIncome()" class="w-full mt-3 bg-emerald-100 text-emerald-700 border border-emerald-200 py-3 rounded-2xl font-black text-xs uppercase">+ Nova entrada</button>
             </details>
-            <details id="closings-block" class="card p-4 mb-3 sf-group">
-                <summary class="text-sm uppercase">Fechamentos de ciclo</summary>
+            <details id="closings-block" class="card sf-row sf-group">
+                <summary class="uppercase">Fechamentos de ciclo</summary>
                 <div id="closings-body" class="mt-2"></div>
             </details>
-            <details id="subscriptions-block" class="card p-4 mb-3 sf-group">
-                <summary class="text-sm uppercase"><span>Assinaturas detectadas</span><span id="subscriptions-count" class="text-violet-600 normal-case"></span></summary>
+            <details id="subscriptions-block" class="card sf-row sf-group">
+                <summary class="uppercase"><span>Assinaturas detectadas</span><span id="subscriptions-count" class="text-violet-600 normal-case"></span></summary>
                 <div id="subscriptions-body" class="mt-2"></div>
             </details>
-            <details id="pantry-cost-block" class="card p-4 mb-3 sf-group">
-                <summary class="text-sm uppercase">Custo da despensa (estimativa)</summary>
+            <details id="pantry-cost-block" class="card sf-row sf-group">
+                <summary class="uppercase">Custo da despensa (estimativa)</summary>
                 <div id="pantry-cost-body" class="mt-2"><p class="text-xs font-bold opacity-50">Estimativa a partir das notas de mercado e dos cupons da despensa, sem contar o mesmo cupom duas vezes.</p></div>
                 <button onclick="loadPantryCost()" class="w-full mt-3 bg-teal-50 text-teal-700 border border-teal-200 py-3 rounded-2xl font-black text-xs uppercase">Atualizar leitura da despensa</button>
             </details>
-            <div class="space-y-3">
-                <button onclick="openEntry()" class="w-full bg-emerald-500 text-white py-5 rounded-3xl font-black shadow-xl uppercase">Registrar gasto</button>
-                <button onclick="openQuickLaunch()" class="w-full bg-white text-emerald-700 border-2 border-emerald-500 py-4 rounded-3xl font-black shadow-md uppercase">⚡ Lançamento rápido</button>
-                <button onclick="openPasteReceipt()" class="w-full bg-teal-600 text-white py-4 rounded-3xl font-black shadow-md uppercase">🧾 Colar cupom inteiro</button>
-                <p id="pantryQueueInfo" class="hidden text-xs font-black text-amber-800 bg-amber-50 border border-amber-200 rounded-2xl p-3" role="status"></p>
-                <details class="card p-4 sf-group">
-                    <summary class="text-sm uppercase">Consultar</summary>
+            <div class="space-y-2">
+                <details id="home-consultar" class="card sf-row sf-group">
+                    <summary class="uppercase">Consultar</summary>
                     <div class="grid grid-cols-2 gap-2 mt-2">
                         <button onclick="openManageNotes()" class="bg-white text-emerald-700 border-2 border-emerald-500 py-3 rounded-2xl font-black text-xs uppercase">Notas</button>
                         <button onclick="showScr('scr-rep')" class="bg-white text-emerald-700 border-2 border-emerald-500 py-3 rounded-2xl font-black text-xs uppercase">Relatórios</button>
                         <button onclick="showScr('scr-cal')" class="bg-white text-emerald-700 border-2 border-emerald-500 py-3 rounded-2xl font-black text-xs uppercase">Agenda</button>
                         <button onclick="showScr('scr-voucher')" class="bg-white text-emerald-700 border-2 border-emerald-500 py-3 rounded-2xl font-black text-xs uppercase">Vouchers</button>
-                        <button onclick="showScr('scr-rem')" class="bg-white text-emerald-700 border-2 border-emerald-500 py-3 rounded-2xl font-black text-xs uppercase col-span-2">Lembretes</button>
+                        <button onclick="showScr('scr-rem')" class="bg-white text-emerald-700 border-2 border-emerald-500 py-3 rounded-2xl font-black text-xs uppercase">Lembretes</button>
+                        <button onclick="openHistory()" class="bg-white text-emerald-700 border-2 border-emerald-500 py-3 rounded-2xl font-black text-xs uppercase">🕘 Histórico</button>
                     </div>
                 </details>
-                <details class="card p-4 sf-group">
-                    <summary class="text-sm uppercase">Organizar</summary>
+                <details id="home-organizar" class="card sf-row sf-group">
+                    <summary class="uppercase">Organizar</summary>
                     <div class="grid grid-cols-2 gap-2 mt-2">
                         <button onclick="openFixed()" class="bg-gray-100 text-black border py-3 rounded-2xl font-black text-xs uppercase">Despesas fixas</button>
                         <button onclick="openColorsMod()" class="bg-gray-100 text-black border py-3 rounded-2xl font-black text-xs uppercase">Categorias</button>
@@ -297,8 +307,8 @@
                         <button onclick="openSimulator()" class="bg-gray-100 text-black border py-3 rounded-2xl font-black text-xs uppercase col-span-2">Posso comprar? (simulador)</button>
                     </div>
                 </details>
-                <details class="card p-4 sf-group">
-                    <summary class="text-sm uppercase">Ajustes</summary>
+                <details id="home-ajustes" class="card sf-row sf-group">
+                    <summary class="uppercase">Ajustes</summary>
                     <div class="grid grid-cols-2 gap-2 mt-2">
                         <button onclick="showScr('scr-cfg')" class="bg-gray-100 text-black border py-3 rounded-2xl font-black text-xs uppercase">Ajustes</button>
                         <button onclick="showScr('scr-cfg');setTimeout(()=>{const e=document.getElementById('cfg-cycle-day');if(e)e.focus();},60)" class="bg-gray-100 text-black border py-3 rounded-2xl font-black text-xs uppercase">Ciclo e orçamento</button>
@@ -453,6 +463,14 @@
         <section id="scr-cfg" class="screen">
             <h2 class="text-xl font-black mb-6">Ajustes</h2>
             <div class="space-y-3">
+                <div class="card p-4 flex justify-between items-center">
+                    <p class="text-sm font-bold">Tema</p>
+                    <div class="flex gap-2">
+                        <button onclick="setTheme('green')" data-theme-btn="green" aria-label="Tema verde" aria-pressed="true" class="w-11 h-11 bg-emerald-500 rounded-full border-4 border-white shadow"></button>
+                        <button onclick="setTheme('blue')" data-theme-btn="blue" aria-label="Tema azul escuro" aria-pressed="false" class="w-11 h-11 bg-blue-600 rounded-full border-4 border-white shadow"></button>
+                        <button onclick="setTheme('bw')" data-theme-btn="bw" aria-label="Tema preto e branco" aria-pressed="false" class="w-11 h-11 bg-black rounded-full border-4 border-white shadow"></button>
+                    </div>
+                </div>
                 <div class="card p-4">
                     <button onclick="openUsersMod()" class="w-full text-left py-2 font-black text-sm uppercase flex justify-between items-center text-blue-600">
                         Responsáveis das notas <span>👤</span>
@@ -548,7 +566,7 @@
                     <p class="text-sm font-black uppercase">Instalar o app</p>
                     <p class="text-xs font-bold opacity-70">Android/Chrome: menu ⋮ → “Instalar app” ou “Adicionar à tela inicial”. iPhone/Safari: Compartilhar → “Adicionar à Tela de Início”. Depois de abrir uma vez com internet, o app funciona offline; seus dados continuam neste aparelho.</p>
                     <button id="btn-install-app" onclick="installApp()" class="hidden w-full bg-emerald-500 text-white rounded-xl font-black text-xs uppercase">Instalar agora</button>
-                    <p class="text-[10px] font-bold opacity-50">Finanças EMOHOUSE 1.0 · Parte 4 (lançamento): ciclo configurável, compromissos do ciclo (fixas + parcelas de cartão/carnê + pagamentos futuros), categorias nome+cor, resumo do ciclo e relatórios do recorte.</p>
+                    <p class="text-[10px] font-bold opacity-50">Finanças EMOHOUSE 1.1 · tela inicial enxuta com foco em registrar e histórico de alterações. 1.0 foi a Parte 4 (lançamento): ciclo configurável, compromissos do ciclo (fixas + parcelas de cartão/carnê + pagamentos futuros), categorias nome+cor, resumo do ciclo e relatórios do recorte.</p>
                 </div>
                 <div class="card p-4 space-y-2">
                     <button onclick="exportData()" class="w-full text-left py-3 border-b text-sm font-bold flex justify-between">Exportar Backup <span>📥</span></button>
@@ -572,6 +590,26 @@
     <!-- MODAIS -->
 
     <!-- MODAL GERENCIAR USUÁRIOS -->
+    <!-- MODAL HISTÓRICO DE ALTERAÇÕES (1.1) -->
+    <div id="mod-history" class="modal no-print">
+        <div class="bg-white p-5 rounded-3xl w-full max-w-md text-black max-h-[95vh] overflow-y-auto flex flex-col">
+            <h3 class="font-black mb-1 uppercase text-center text-lg text-emerald-600">Histórico de alterações</h3>
+            <p class="text-[11px] font-bold text-gray-400 text-center mb-3">Quem fez, quando e o quê — a partir da versão 1.1. O passado anterior não foi inventado.</p>
+            <input id="hist-search" type="search" placeholder="Buscar no histórico…" oninput="renderHistory()" class="w-full p-3 rounded-xl text-sm border font-bold mb-2">
+            <div class="grid grid-cols-2 gap-2 mb-3">
+                <select id="hist-person" onchange="renderHistory()" class="p-2 rounded-lg text-[11px] border w-full font-bold"><option value="">Todas as pessoas</option></select>
+                <select id="hist-type" onchange="renderHistory()" class="p-2 rounded-lg text-[11px] border w-full font-bold">
+                    <option value="">Todos os tipos</option><option value="nota">Notas/gastos</option><option value="pagamento">Pagamentos</option>
+                    <option value="caixinha">Caixinhas</option><option value="entrada">Entradas</option><option value="fixa">Despesas fixas</option>
+                    <option value="voucher">Vouchers</option><option value="lembrete">Lembretes</option><option value="categoria">Categorias</option>
+                    <option value="fechamento">Fechamentos</option><option value="ajustes">Ajustes</option><option value="responsavel">Responsáveis</option>
+                </select>
+            </div>
+            <div id="history-list" class="space-y-2 flex-1 overflow-y-auto pr-1"></div>
+            <button onclick="closeMod('mod-history')" class="w-full mt-4 p-4 bg-gray-200 rounded-2xl font-black text-sm uppercase shadow-sm">FECHAR</button>
+        </div>
+    </div>
+
     <div id="mod-users" class="modal no-print">
         <div class="bg-white p-6 rounded-3xl w-full max-w-sm text-black max-h-[90vh] overflow-y-auto">
             <h3 class="font-black mb-2 uppercase">Responsáveis das notas</h3>
@@ -1096,10 +1134,10 @@
         function restackModals() { modalStack.forEach((id,i)=>{ const el=document.getElementById(id); if(el) el.style.zIndex=String(3000+i*10); }); }
         function openModal(id) { const el=document.getElementById(id); if(!el) return; const i=modalStack.indexOf(id); if(i>=0) modalStack.splice(i,1); modalStack.push(id); el.classList.add('active'); restackModals(); }
         function closeModal(id) { const el=document.getElementById(id); if(el){el.classList.remove('active'); el.style.zIndex='';} const i=modalStack.indexOf(id); if(i>=0) modalStack.splice(i,1); restackModals(); }
-        function defaultData() { return { lastUpdated:null, notes:[], vouchers:[], reminders:[], fixedExpenses:[], fixedPayments:[], reserves:[], incomes:[], closings:[], subscriptionDecisions:{}, colorLegends:[], cfg:{budget:2800.00,pay:true,useColors:true,cycleStartDay:13,countFixedInAvailable:false,budgetAlert:true,showCycleSummary:true,showCommitments:true,showReserves:true,budgetFromIncomes:false,showAlerts:true,showSubscriptions:true,showPantryCost:true,voiceSearch:true}, profiles:{'Fábio':{name:'Fábio',photo:null,color:'#10b981'},'Bruna':{name:'Bruna',photo:null,color:'#2563eb'}} }; }
+        function defaultData() { return { lastUpdated:null, notes:[], vouchers:[], reminders:[], fixedExpenses:[], fixedPayments:[], reserves:[], incomes:[], closings:[], history:[], subscriptionDecisions:{}, colorLegends:[], cfg:{budget:2800.00,pay:true,useColors:true,cycleStartDay:13,countFixedInAvailable:false,budgetAlert:true,showCycleSummary:true,showCommitments:true,showReserves:true,budgetFromIncomes:false,showAlerts:true,showSubscriptions:true,showPantryCost:true,voiceSearch:true}, profiles:{'Fábio':{name:'Fábio',photo:null,color:'#10b981'},'Bruna':{name:'Bruna',photo:null,color:'#2563eb'}} }; }
         function migrateData(raw) {
             const d=(raw && typeof raw==='object' && !Array.isArray(raw)) ? raw : {};
-            ['notes','vouchers','reminders','fixedExpenses','fixedPayments','reserves','incomes','closings','colorLegends'].forEach(k=>{ if(!Array.isArray(d[k])) d[k]=[]; });
+            ['notes','vouchers','reminders','fixedExpenses','fixedPayments','reserves','incomes','closings','history','colorLegends'].forEach(k=>{ if(!Array.isArray(d[k])) d[k]=[]; });
             if(d.lastUpdated!==undefined && d.lastUpdated!==null && typeof d.lastUpdated!=='string') d.lastUpdated=null;
             if(!d.cfg || typeof d.cfg!=='object') d.cfg={};
             if(d.cfg.budget===undefined) d.cfg.budget=2800.00;
@@ -1137,6 +1175,8 @@
             fix(d.incomes,['amount','date','source','user','recurring']);
             d.incomes.forEach(x=>{ x.amount=Math.abs(parseFloat(x.amount)||0); x.recurring=!!x.recurring; });
             d.closings=d.closings.filter(c=>c&&typeof c==='object'&&c.cycleKey);
+            // 1.1: histórico de alterações (só daqui para frente; nada de passado inventado)
+            d.history=d.history.filter(h=>h&&typeof h==='object'&&h.at&&h.desc).slice(0,300);
             fix(d.colorLegends,['label','color']);
             return d;
         }
@@ -2195,8 +2235,117 @@
             else { msg.textContent = info.error; msg.className = "text-[10px] font-bold mt-1 text-red-500"; }
         }
 
+
+        // ===== 1.1 — Histórico de alterações + tela inicial recolhida =====
+        // O histórico nasce comparando a base a cada save(): cobre criar/editar/
+        // excluir/pagar/guardar/importar sem precisar tocar em cada função.
+        // Dados vindos da sincronização não viram "alteração minha": o retrato é
+        // refeito quando o remoto é aplicado (ver resetHistorySnapshot nos pontos
+        // de aplicação) e save() durante applyingRemote não registra.
+        const HISTORY_LIMIT=300;
+        const HISTORY_COLLECTIONS=[
+            ['notes','nota','nota',n=>n.store||'Nota',n=>parseFloat(n.val)||0],
+            ['vouchers','voucher','voucher',v=>v.store||'Voucher',v=>parseFloat(v.val)||0],
+            ['reminders','lembrete','lembrete',r=>r.text||'Lembrete',()=>null],
+            ['fixedExpenses','fixa','despesa fixa',f=>f.name||'Despesa fixa',f=>parseFloat(f.val)||0],
+            ['fixedPayments','pagamento','pagamento de fixa',()=> 'Despesa fixa',()=>null],
+            ['reserves','caixinha','caixinha',r=>r.name||'Caixinha',r=>reserveBalance(r)],
+            ['incomes','entrada','entrada',i=>i.source||'Entrada',i=>parseFloat(i.amount)||0],
+            ['closings','fechamento','fechamento de ciclo',c=>'Ciclo '+(c.cycleKey||''),c=>parseFloat(c.spent)||null],
+            ['colorLegends','categoria','categoria',c=>c.label||'Categoria',()=>null],
+        ];
+        let historySnapshot=null;
+        function historyActor(){ return (currentUser&&db.profiles[currentUser]?db.profiles[currentUser].name:'')||(typeof Sync!=='undefined'&&Sync.displayName)||'Neste aparelho'; }
+        function historySnapOf(data){
+            const snap={};
+            HISTORY_COLLECTIONS.forEach(([key])=>{ snap[key]={}; (data[key]||[]).forEach(it=>{ if(it&&it.id!==undefined) snap[key][String(it.id)]=JSON.stringify(it); }); });
+            snap.__cfg=JSON.stringify(data.cfg||{});
+            snap.__profiles={}; Object.keys(data.profiles||{}).forEach(k=>{ snap.__profiles[k]=JSON.stringify(data.profiles[k]); });
+            return snap;
+        }
+        function resetHistorySnapshot(){ try{ historySnapshot=historySnapOf(db); }catch(e){ historySnapshot=null; } }
+        function pushHistory(type,desc,value){
+            if(!Array.isArray(db.history)) db.history=[];
+            db.history.unshift({id:Date.now()+Math.random(),at:new Date().toISOString(),who:historyActor(),type,desc,value:(value===undefined?null:value)});
+            if(db.history.length>HISTORY_LIMIT) db.history=db.history.slice(0,HISTORY_LIMIT);
+        }
+        function recordHistoryDiff(){
+            if(!historySnapshot){ resetHistorySnapshot(); return; }
+            const before=historySnapshot, after=historySnapOf(db);
+            HISTORY_COLLECTIONS.forEach(([key,type,label,nameFn,valFn])=>{
+                const b=before[key]||{}, a=after[key]||{};
+                const added=Object.keys(a).filter(id=>!(id in b));
+                const removed=Object.keys(b).filter(id=>!(id in a));
+                const changed=Object.keys(a).filter(id=>(id in b)&&a[id]!==b[id]);
+                const itemOf=(snap,id)=>{ try{return JSON.parse(snap[id]);}catch(e){return {};} };
+                if(added.length>3){
+                    const total=added.reduce((t,id)=>t+(valFn(itemOf(a,id))||0),0);
+                    pushHistory(type,(type==='nota'?'Lançou/importou ':'Criou ')+added.length+' '+label+'s', total||null);
+                } else added.forEach(id=>{ const it=itemOf(a,id);
+                    if(key==='fixedPayments'){ const fx=(db.fixedExpenses||[]).find(f=>String(f.id)===String(it.fixedId)); pushHistory('pagamento','Pagou a fixa '+(fx?fx.name:''), fx?parseFloat(fx.val)||null:null); }
+                    else if(key==='closings') pushHistory(type,'Fechou o ciclo '+(it.cycleKey||''), valFn(it));
+                    else pushHistory(type,'Criou '+label+': '+nameFn(it), valFn(it)); });
+                if(removed.length>3) pushHistory(type,'Excluiu '+removed.length+' '+label+'s', null);
+                else removed.forEach(id=>{ const it=itemOf(b,id);
+                    if(key==='fixedPayments'){ const fx=(db.fixedExpenses||[]).find(f=>String(f.id)===String(it.fixedId)); pushHistory('pagamento','Desmarcou o pagamento da fixa '+(fx?fx.name:''), fx?parseFloat(fx.val)||null:null); }
+                    else pushHistory(type,'Excluiu '+label+': '+nameFn(it), valFn(it)); });
+                changed.forEach(id=>{ const oldI=itemOf(b,id), newI=itemOf(a,id);
+                    if(key==='notes' && JSON.stringify(oldI.installments||null)!==JSON.stringify(newI.installments||null)
+                       && oldI.store===newI.store && String(oldI.val)===String(newI.val))
+                        pushHistory('pagamento','Atualizou parcelas/pagamento: '+nameFn(newI), valFn(newI));
+                    else if(key==='reserves' && (newI.entries||[]).length!==(oldI.entries||[]).length){
+                        const last=(newI.entries||[])[(newI.entries||[]).length-1];
+                        pushHistory('caixinha',((last&&last.type==='retirar')?'Retirou da caixinha ':'Guardou na caixinha ')+nameFn(newI), last?parseFloat(last.amount)||null:valFn(newI));
+                    }
+                    else if(key==='vouchers' && !!oldI.used!==!!newI.used)
+                        pushHistory('voucher',(newI.used?'Usou o voucher ':'Reabriu o voucher ')+nameFn(newI), valFn(newI));
+                    else pushHistory(type,'Editou '+label+': '+nameFn(newI), valFn(newI)); });
+            });
+            if(before.__cfg!==after.__cfg) pushHistory('ajustes','Alterou ajustes (ciclo/orçamento/refinamentos)', null);
+            const bp=before.__profiles||{}, ap=after.__profiles||{};
+            Object.keys(ap).forEach(k=>{ if(!(k in bp)) pushHistory('responsavel','Criou responsável: '+k,null);
+                else if(ap[k]!==bp[k]) pushHistory('responsavel','Editou responsável: '+k,null); });
+            Object.keys(bp).forEach(k=>{ if(!(k in ap)) pushHistory('responsavel','Excluiu responsável: '+k,null); });
+            historySnapshot=after;
+        }
+        function openHistory(){
+            const sel=document.getElementById('hist-person');
+            const people=[...new Set((db.history||[]).map(h=>h.who).filter(Boolean))];
+            sel.innerHTML='<option value="">Todas as pessoas</option>'+people.map(p=>'<option value="'+esc(p)+'">'+esc(p)+'</option>').join('');
+            renderHistory(); openModal('mod-history');
+        }
+        function renderHistory(){
+            const q=(document.getElementById('hist-search').value||'').trim().toLowerCase();
+            const person=document.getElementById('hist-person').value;
+            const type=document.getElementById('hist-type').value;
+            const list=(db.history||[]).filter(h=>(!person||h.who===person)&&(!type||h.type===type)
+                &&(!q||(h.desc+' '+h.who+' '+h.type).toLowerCase().includes(q)));
+            const box=document.getElementById('history-list');
+            if(!list.length){ box.innerHTML='<p class="text-center text-xs font-bold opacity-50 py-6">Nenhuma alteração registrada'+((db.history||[]).length?' com esses filtros':' ainda — as próximas ações aparecem aqui')+'.</p>'; return; }
+            box.innerHTML=list.map((h,i)=>{
+                const d=new Date(h.at);
+                const when=isNaN(d)?esc(h.at):d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+                return '<div class="p-3 '+(i%2?'bg-gray-100':'bg-gray-50')+' rounded-xl border">'
+                    +'<div class="flex justify-between gap-2"><p class="font-black text-[13px] leading-tight">'+esc(h.desc)+'</p>'
+                    +(h.value!==null&&h.value!==undefined?'<p class="font-black text-emerald-600 text-[13px] flex-none">'+esc(money(h.value))+'</p>':'')+'</div>'
+                    +'<p class="text-[10px] font-bold opacity-50 uppercase mt-0.5">'+esc(h.who||'')+' · '+when+'</p></div>';
+            }).join('');
+        }
+        // Blocos da tela inicial: recolhidos por padrão, lembram aberto/fechado neste aparelho
+        function setupHomeGroups(){
+            let open={}; try{ open=JSON.parse(localStorage.getItem('sf_home_open')||'{}'); }catch(e){}
+            document.querySelectorAll('#scr-home details.sf-group[id]').forEach(d=>{
+                if(d.dataset.sfBound) return; d.dataset.sfBound='1';
+                d.open=!!open[d.id];
+                d.addEventListener('toggle',()=>{
+                    let cur={}; try{ cur=JSON.parse(localStorage.getItem('sf_home_open')||'{}'); }catch(e){}
+                    cur[d.id]=d.open; try{ localStorage.setItem('sf_home_open',JSON.stringify(cur)); }catch(e){}
+                });
+            });
+        }
+
         function save() {
-            if(typeof Sync!=='undefined' && !Sync.applyingRemote) db.lastUpdated=new Date().toISOString();
+            if(typeof Sync!=='undefined' && !Sync.applyingRemote) { db.lastUpdated=new Date().toISOString(); try{ recordHistoryDiff(); }catch(e){} }
             try { localStorage.setItem('sf_1000', JSON.stringify(db)); } catch(e) { toast('Não consegui salvar neste aparelho (armazenamento cheio?). Remova fotos antigas ou exporte um backup.','error'); return false; }
             if(typeof Sync!=='undefined') Sync.schedulePush();
             if(typeof renderStorageInfo==='function') renderStorageInfo();
@@ -2469,6 +2618,8 @@
             
             updateColorSelectors();
             renderUsersList();
+            setupHomeGroups();
+            if(!historySnapshot) resetHistorySnapshot();
             renderHome();
             renderStorageInfo();
         }
@@ -3746,7 +3897,7 @@
                 this.applyingRemote = true;
                 try {
                     const localProfiles = db.profiles;
-                    db = migrateData(remote.data || {});
+                    db = migrateData(remote.data || {}); resetHistorySnapshot();
                     // Garante o perfil de quem está usando, sem apagar os remotos.
                     Object.keys(localProfiles || {}).forEach(k => { if(!db.profiles[k]) db.profiles[k] = localProfiles[k]; });
                     db.lastUpdated = remote.updated_at || db.lastUpdated;
@@ -3760,7 +3911,7 @@
             applyCloudChoice(remote) {
                 this.applyingRemote = true;
                 try {
-                    db = migrateData(JSON.parse(JSON.stringify(remote.data || {})));
+                    db = migrateData(JSON.parse(JSON.stringify(remote.data || {}))); resetHistorySnapshot();
                     db.lastUpdated = remote.updated_at || db.lastUpdated;
                     try { localStorage.setItem('sf_1000', JSON.stringify(db)); } catch(e) {}
                 } finally { this.applyingRemote = false; }
@@ -3789,7 +3940,7 @@
                         const choice = await askFirstSyncChoice(remote);
                         if(choice === 'cloud') { this.applyCloudChoice(remote); this.setStatus('sincronizado'); }
                         else if(choice === 'merge') {
-                            db = mergeFinanceData(db, remote.data || {});
+                            db = mergeFinanceData(db, remote.data || {}); resetHistorySnapshot();
                             this.applyingRemote = true;
                             try { localStorage.setItem('sf_1000', JSON.stringify(db)); } catch(e) {}
                             this.applyingRemote = false;
