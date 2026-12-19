@@ -1,14 +1,16 @@
-# Soberania Financeira — Dossiê
+# Finanças EMOHOUSE — Dossiê
+
+> **Nome e versão**: a área se chama **Finanças (EMOHOUSE)** e a Parte 4 é o lançamento **Finanças 1.0**. **Soberania Financeira** é o nome histórico do projeto; as versões **v1.1–v1.4** abaixo são o pré-lançamento. O repositório GitHub (`Fabinhooh/Soberania-Financeira`), a URL publicada e os dados (`sf_1000`, gaveta `finance_state`) **não foram renomeados** — nada quebra para quem já usa. Os arquivos de documentação mantêm o nome de arquivo histórico, com conteúdo atualizado.
 
 ## O que é
 
-Aplicação web doméstica de gestão financeira da casa: orçamento por ciclo (dia 13 ao dia 12 do mês seguinte), notas/cupons, agenda, despesas fixas, lembretes, vouchers, categorias por cor e relatórios com filtros, CSV e impressão/PDF.
+Aplicação web doméstica de gestão financeira da casa: orçamento por ciclo (padrão dia 13 ao dia 12 do mês seguinte, configurável), entradas, notas/cupons, compromissos do ciclo (fixas + parcelas de cartão/carnê + pagamentos futuros), caixinhas/reserva, agenda, lembretes, vouchers, categorias nome+cor e relatórios completos com exportação. Não é sistema bancário: não há contas, faturas nem dívidas — a alma continua sendo o orçamento do ciclo da casa.
 
-Identidade: verde, simples, de uso em casa — não é aplicativo de banco. O Soberania trata de **valores** (total, desconto, pagamento, banco, responsável, categoria financeira/cor); o Estoque EMOHOUSE trata de **matéria** (itens, quantidades, categoria da despensa, código de barras, validade). Categorias são separadas. Desde a v1.4 o cupom fiscal é a ponte entre os dois.
+Identidade: verde, simples, de uso em casa — não é aplicativo de banco. As Finanças tratam de **valores** (total, desconto, pagamento, banco, responsável, categoria financeira/cor); o Estoque EMOHOUSE trata de **matéria** (itens, quantidades, categoria da despensa, código de barras, validade). Categorias são separadas. Desde a v1.4 o cupom fiscal é a ponte entre os dois.
 
-## Estado atual — v1.4 (foto de perfil + Parte 3 cupons Finanças↔Despensa, 2026-12-18)
+## Estado atual — Finanças 1.0 (Parte 4: refinamentos, lançamento, 2026-12-18)
 
-A v1.4 entrega a foto de perfil opcional da casa e a Parte 3 (integração de cupons), detalhe na seção própria abaixo. O histórico v1.1–v1.3 continua logo em seguida.
+A Parte 4 fecha os refinamentos financeiros e de interface aprovados por Fábio e lança o app como **Finanças 1.0**. Detalhe completo na seção “Parte 4” abaixo; o histórico do pré-lançamento (v1.1–v1.4, ainda como Soberania Financeira) continua em seguida.
 
 ## Histórico — v1.3 (ajuste de acesso, 2026-12-18)
 
@@ -84,6 +86,60 @@ Limitações honestas da v1.3: convites só funcionam depois que Fábio rodar `s
 
 Limitações honestas da v1.4: foto só salva depois que Fábio rodar `schema-supabase-avatar.sql` (até lá, inicial + aviso); a fila pendente vive neste aparelho/navegador (limpar dados do navegador apaga a fila — a nota com selo pendente continua nas Finanças); a gravação condicional depende de `updated_at` estar preenchido na linha da despensa (linhas antigas sem `updated_at` caem no PATCH comum); testes com stubs, sem aparelho/conta real — o primeiro cupom real colado nos dois sentidos é o teste final.
 
+### Parte 4 — Refinamentos financeiros e de interface (Finanças 1.0, lançamento, 2026-12-18)
+
+Nome da área vira **Finanças (EMOHOUSE)** em título, cabeçalho, login/PIN, manifest (`name`/`short_name`) e textos visíveis; repositório, URL e dados intactos. Tela inicial enxuta e doméstica: orçamento do ciclo, resumo recolhível, compromissos, caixinhas, central de atenção, entradas, fechamentos, assinaturas e custo da despensa — tudo recolhível —, ações **Registrar gasto / Lançamento rápido / Colar cupom inteiro** e grupos recolhíveis **Consultar / Organizar / Ajustes**. Alvos ≥44px, temas e acessibilidade mantidos. Função opinativa nova tem interruptor em **Ajustes → Refinamentos**.
+
+**Ciclo e orçamento**
+- Dia de início do ciclo configurável de **1 a 28** (padrão **13**, como sempre) e orçamento editável em Ajustes → Ciclo e orçamento, com prévia do período. Migração segura: base antiga ganha os padrões sem mover nem apagar nota. Telas, relatórios e agenda usam o ciclo configurado.
+- Tela inicial mostra período, dias restantes, gasto médio/dia e **projeção simples de fechamento** (ritmo atual até o fim do ciclo), sem alarmismo.
+- **Entradas do ciclo**: valor/data/origem/responsável e recorrente mensal opcional (conta uma vez por ciclo, no dia dela). Interruptor **“Orçamento nasce das entradas do ciclo”** (padrão desligado): ligado e com entradas no ciclo, o orçamento é a soma das entradas previstas/recebidas; sem entradas, volta ao valor fixo. Bloco Entradas mostra entradas/gastos/compromissos/**sobra prevista**.
+- **Alerta de orçamento** em 80% e 100% (interruptor, padrão ligado), uma vez por abertura do app, sem bloquear nada.
+
+**Compromissos do ciclo — a regra sem dupla contagem**
+- **Compromissos do ciclo = despesas fixas + parcelas (cartão/crediário) + pagamentos futuros** que vencem no ciclo, com detalhamento recolhível por tipo e **próximos vencimentos unificados ordenados por data**.
+- **Previsão do ciclo = gastos à vista já lançados + compromissos do ciclo + reserva guardada no ciclo**; **disponível previsto = orçamento − previsão**. Fixa ou parcela paga sai do pendente, mas continua no total comprometido. Nota à vista não entra em compromissos.
+- Interruptor **“Contar fixas no disponível”** (padrão **desligado**, preservando o número principal de sempre: orçamento menos notas e parcelas do ciclo). A tela mostra **disponível** e **disponível após fixas** sempre; ligado, o principal já desconta as fixas.
+- Fixas vencendo em até 7 dias ganham destaque discreto (inicial, lista de fixas e agenda). **Marcar fixa paga vale por ciclo** (registro `fixedPayments` por ciclo, com desfazer), sem apagar o cadastro.
+
+**Parcelamento e pagamentos futuros**
+- Ao lançar/editar nota: opção **Parcelado / pagamento futuro** com **tipo do compromisso** — **Cartão de crédito** (cartão/banco), **Crediário/carnê** (loja/crediário) ou **Pagamento futuro** (inclusive **único, 1 parcela** com vencimento futuro, ex. boleto/agendamento) —, número de parcelas **1–24**, valor total, valor da parcela calculado/editável (centavos de ajuste na última; soma das parcelas = total) e vencimento da primeira parcela, com prévia do ciclo em que ela entra. Observação livre.
+- **Regra**: a compra parcelada **não entra inteira no orçamento do ciclo da compra**; cada parcela entra no orçamento do **ciclo em que vence** (fluxo). Compromisso total restante visível na nota, nas listas e no detalhe (cronograma recolhível).
+- Inicial/resumo: **parcelas deste ciclo**, **parcelas futuras restantes** e próximos vencimentos agrupáveis por tipo; **marcar parcela paga com desfazer**, **editar parcelas futuras** (editar a nota) e **cancelar restantes sem apagar o histórico pago**. Agenda mostra os vencimentos; relatórios/CSV incluem as parcelas do recorte **sem duplicar o total**. Nota antiga sem parcelamento segue à vista (migração segura).
+
+**Categorias, âmbito e lançamento rápido**
+- Categorias financeiras **nome+cor** visíveis (selo nome+cor) em notas, filtros, relatórios e resumo; **criar categoria nova na hora** ao lançar nota; **renomear/trocar a cor em cascata** sem órfãos (excluir deixa as notas sem categoria, com desfazer).
+- **Âmbito Casa/Fábio/Bruna/Outra pessoa** nas notas (padrão Casa; responsável é separado — quem lançou/pagou). Resumo e relatórios filtram/agrupam por âmbito, sem cobrança entre as pessoas.
+- **Lançamento rápido** por texto ou voz pt-BR (botão some sem suporte): “gastei 50 no mercado no Pix” interpreta valor, estabelecimento, categoria provável e pagamento, com responsável atual e **prévia editável** antes de salvar. Busca por voz também nas notas/relatórios (interruptor).
+
+**Caixinhas / Reserva**
+- Caixinhas com nome, meta opcional em R$ **ou em meses de compromissos** (alvo acompanha os compromissos do ciclo; mostra falta e guardar/ciclo sugerido), cor, guardadas/retiradas com data/valor/observação/responsável, saldo, progresso até a meta, histórico recolhível e desfazer lançamento. Retirada maior que o saldo não entra.
+- **Sem dupla contagem**: guardar não é gasto de consumo. Interruptor por caixinha **“Descontar do disponível do ciclo”** (padrão ligado): a guardada do ciclo reduz o disponível (principal e previsto) e a retirada devolve; desligado, só acompanha o saldo. Resumo mostra o total guardado.
+
+**Fechamento, simulador, assinaturas, alertas, despensa**
+- **Fechamento do ciclo**: ao abrir já no ciclo novo, o resumo do ciclo anterior (entradas, gastos, fixas/parcelas pagas, caixinha, sobra, maior categoria) é gerado e guardado **uma única vez** (reabrir não duplica), com comparativo ao fechamento anterior, histórico consultável e exportável em JSON.
+- **Simulador “Posso comprar?”**: valor/parcelas/entrada opcional; impacto por ciclo futuro somando aos compromissos existentes e avisando se estoura o orçamento previsto. **Não lança nada.**
+- **Detector de assinaturas**: notas repetidas de mesmo estabelecimento e valor semelhante em ciclos distintos viram candidatas (frequência, última cobrança, estimado/ano) para **confirmar/ignorar**; nada é lançado automaticamente (confirmar só marca como conhecida).
+- **Central de atenção** no app: vencimentos em 7 dias, vouchers em 30 dias, lembretes vencidos/hoje e orçamento 80/100%. A estrutura (`buildAlerts()` devolve `[{type,text,date}]`) fica pronta para um futuro agendamento de aviso no chat, que será combinado depois.
+- **Custo da despensa (estimativa)**: lê `house_state` **somente leitura** (nunca escreve), estima mercado/despensa do ciclo por notas categorizadas e cupons da despensa **sem dupla contagem pela chave de acesso**, e estima a próxima lista por itens críticos × último preço — sempre rotulado estimativa. Sem conta ou com falha de leitura, mostra estimativa só das Finanças ou aviso, sem quebrar o app.
+
+**Busca, vouchers, lembretes e relatórios completos**
+- **Busca rápida** de notas (estabelecimento/chave/responsável/categoria), filtros recolhidos, cartões compactos alternando tons, detalhes expansíveis e selo de destino/despensa mantido.
+- Vouchers vencendo (30 dias) e vencidos em destaque, ordenados por validade, com **total disponível não usado**; lembretes vencidos/hoje em destaque e primeiro.
+- **Relatórios completos**: filtros recolhidos com **contador de filtros ativos** e limpar — período/ciclo (atual, anterior, mês), categoria, responsável, âmbito, pagamento, banco/cartão, estabelecimento/busca, **tipo** (à vista/parcelado/fixa/entrada/caixinha/voucher) e **status pago/pendente**; agrupamento por categoria/responsável/pagamento/mês-ciclo/âmbito/tipo com totais e barras CSS acessíveis (valores em texto); exportar **CSV/JSON do recorte** e **compartilhar resumo em texto no WhatsApp**; PDF/impressão mantido.
+
+**Importação CSV de fatura/extrato**
+- Botões em Relatórios e Organizar: **baixar modelo CSV** (`Data;Estabelecimento;Valor;Pagamento;Banco/Cartao;Categoria;Responsavel;Parcelas;ParcelaAtual;Vencimento;Observacoes`, com exemplos — **Valor é o total da compra**; `ParcelaAtual` + `Vencimento` dizem em que parcela está) e **importar** com **prévia editável** antes de salvar.
+- Separador `;` ou vírgula, valor brasileiro (`1.234,56`), datas `dd/mm/aaaa` ou ISO, aspas. **Mapeamento de colunas automático por nomes parecidos**, ajustável na prévia. **Duplicidade** por data+estabelecimento+valor vem desmarcada com aviso; linhas marcáveis; **erro por linha não descarta o resto**; categoria/responsável do arquivo são criados/reaproveitados; **parcelada vira compromisso parcelado** (parcelas anteriores à atual entram como pagas) sem dupla contagem. Importação inteira tem desfazer.
+
+**Dados e compatibilidade**
+- Novos campos migram com segurança dentro do mesmo objeto sincronizado (`sf_1000`/`finance_state`): `cfg` (ciclo, interruptores), `fixedPayments`, `reserves`, `incomes`, `closings`, `subscriptionDecisions`, `notes[].installments` e `notes[].scope`. Mescla do primeiro login une as novas listas e não deixa cfg antiga da nuvem apagar escolhas novas locais. Login/PIN/convites/foto/integração de cupons intactos; Estoque não foi mexido.
+- **PWA**: `sw.js` v1.0; requisições `*.supabase.co` nunca entram em cache.
+- **Testes**: harness com stubs (39 verificações): ciclo virando mês/ano e configurável, projeção, fixa paga/desfazer/interruptor, categorias em cascata/criar na hora, resumo, alerta/interruptor, busca/filtros, vouchers, exportação do recorte; parcelamento nos três tipos + futuro único, cronograma virando ano/ciclo, soma com centavos, orçamento só com a parcela do ciclo, restante, paga/desfazer, cancelar futuras; compromissos combinados e previsão; caixinha guardar/retirar/meta em R$ e em meses/interruptor/desfazer; CSV modelo/duplicada/parcelada/linha inválida/separadores/valor BR/mapeamento; entradas recorrentes e orçamento das entradas, lançamento rápido, fechamento sem duplicar, simulador, assinaturas, alertas, custo da despensa sem dupla contagem, âmbito e relatórios completos; compatibilidade antiga e mescla. `node --check`, servidor local 200, zero diálogos nativos, nenhum ID/função removido.
+
+Limitações honestas da Parte 4: testes com stubs, sem aparelho/conta real; custo da despensa é estimativa (depende de categoria/cupons e do último preço); detector de assinaturas é heurística para confirmar; fechamento usa as fixas/orçamento atuais como fotografia do ciclo que virou; alertas são só no app por enquanto (chat será agendado depois); importação CSV segue o modelo documentado (valor = total da compra) — fatura que traz só o valor da parcela precisa ajustar o total na prévia editável.
+
+
 ## Regras de continuidade
 
 1. Não remover IDs/funções nem quebrar `sf_1000`/backups sem migração documentada. (Exceção v1.3, documentada acima: remoção só do login local — gate de perfis e criação de usuário/PIN local.)
@@ -91,11 +147,11 @@ Limitações honestas da v1.4: foto só salva depois que Fábio rodar `schema-su
 3. Tailwind via CDN; visual doméstico/minimalista, compacto, português brasileiro, temas verde/azul/preto-e-branco funcionando.
 4. Modais com X + Fechar/Cancelar; empilhamento por `modalStack`; nada de diálogo nativo.
 5. Foto de cupom opcional/temporária; chave de acesso + consulta é o registro durável.
-6. Subir a versão em `sw.js` a cada publicação para o PWA atualizar.
+6. Subir a versão em `sw.js` a cada publicação para o PWA atualizar. A área chama-se **Finanças (EMOHOUSE)** desde a 1.0; Soberania Financeira é o nome histórico (repositório/URL/dados não renomeados).
 7. Não mudar regra financeira silenciosamente: mostrar separado e documentar.
 
 ## Roteiro das próximas partes (combinado com Fábio, parte por parte)
 
 - **Parte 3 — Cupons completos**: ✅ entregue na v1.4 (colar cupom inteiro, destino Só Finanças / Só Despensa / Ambos com prévia, itens recolhíveis na nota, categorias separadas, chave contra duplicidade, fila offline; Tampermonkey único no repositório do Estoque).
-- **Parte 4 — Refinamentos financeiros**: o que Fábio listar usando de verdade (ciclo configurável, fixas no cálculo se ele decidir, relatórios, vouchers, agenda), sempre um item por vez. Nada de refinamento novo sem ele listar.
-- **Parte 5 — Sistema único EMOHOUSE (hub)**: depois do Soberania refinado, unir Finanças + Despensa + Casa + Automações + Mais num sistema só, com login único. Navegação imaginada: **Casa, Finanças, Despensa, Automações, Mais**. O hub central **sempre mostra a escolha de área ao entrar — nunca volta direto para a última área usada**. Não começar antes das partes anteriores.
+- **Parte 4 — Refinamentos financeiros**: ✅ entregue como **Finanças 1.0** (ver seção própria).
+- **Parte 5 — Sistema único EMOHOUSE (hub)**: depois das Finanças refinadas (1.0), unir Finanças + Despensa + Casa + Automações + Mais num sistema só, com login único. Navegação imaginada: **Casa, Finanças, Despensa, Automações, Mais**. O hub central **sempre mostra a escolha de área ao entrar — nunca volta direto para a última área usada**. Não começar antes da aprovação da Parte 4. (O Estoque também será renumerado 1.0 em tarefa separada.)
