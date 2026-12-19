@@ -1,6 +1,6 @@
-// Soberania Financeira — service worker v1.2
+// Soberania Financeira — service worker v1.3
 // Cacheia só o app e CDNs públicos. Nunca cacheia dados do usuário (localStorage não passa por aqui).
-const VERSION = 'v1.2';
+const VERSION = 'v1.3';
 const STATIC_CACHE = 'soberania-static-' + VERSION;
 const RUNTIME_CACHE = 'soberania-runtime-' + VERSION;
 const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon-192.svg', './icon-512.svg', 'https://cdn.tailwindcss.com'];
