@@ -4,9 +4,13 @@
 
 Aplicação web doméstica de gestão financeira da casa: orçamento por ciclo (dia 13 ao dia 12 do mês seguinte), notas/cupons, agenda, despesas fixas, lembretes, vouchers, categorias por cor e relatórios com filtros, CSV e impressão/PDF.
 
-Identidade: verde, simples, de uso em casa — não é aplicativo de banco. O Soberania trata de **valores**; o Estoque EMOHOUSE trata de **itens/despensa**. O cupom fiscal é a ponte futura entre os dois.
+Identidade: verde, simples, de uso em casa — não é aplicativo de banco. O Soberania trata de **valores** (total, desconto, pagamento, banco, responsável, categoria financeira/cor); o Estoque EMOHOUSE trata de **matéria** (itens, quantidades, categoria da despensa, código de barras, validade). Categorias são separadas. Desde a v1.4 o cupom fiscal é a ponte entre os dois.
 
-## Estado atual — v1.3 (ajuste de acesso, 2026-12-18)
+## Estado atual — v1.4 (foto de perfil + Parte 3 cupons Finanças↔Despensa, 2026-12-18)
+
+A v1.4 entrega a foto de perfil opcional da casa e a Parte 3 (integração de cupons), detalhe na seção própria abaixo. O histórico v1.1–v1.3 continua logo em seguida.
+
+## Histórico — v1.3 (ajuste de acesso, 2026-12-18)
 
 A v1.1 (Parte 1) foi aprovada por Fábio (“Tudo perfeito!”) e a v1.2 (Parte 2) ligou a sincronização. A v1.3 é o ajuste de acesso pedido por Fábio: login de verdade como entrada, pessoa nova só por convite, offline rotulado, destino dos dados no primeiro login sem perder nada, medidor de armazenamento e recuperação de senha completa. A base `sf_1000` e a regra financeira não mudaram; o detalhe das partes anteriores continua abaixo como histórico.
 
@@ -58,6 +62,28 @@ Limitações honestas da Parte 2: testes automatizados com Supabase simulado, se
 
 Limitações honestas da v1.3: convites só funcionam depois que Fábio rodar `schema-supabase-convites.sql`; a lista de membros mostra só o que a RLS de `house_members` permitir (se ela só deixar ver a própria linha, aparece só você); remover membro é pelo painel; recuperação/confirmação por e-mail dependem das Redirect URLs acima e do limite de e-mails do plano gratuito; testes com stubs, sem aparelho/conta real.
 
+### v1.4 — foto de perfil + Parte 3: cupons Finanças↔Despensa (2026-12-18)
+
+**Foto de perfil opcional (mesma nos dois apps):**
+- Mora em `house_members.avatar_data` (texto, data URL JPEG reduzido) — por isso a foto escolhida aqui é a mesma do Estoque, e vice-versa. **Fábio ainda vai rodar `schema-supabase-avatar.sql`** (incluído no repositório: coluna `avatar_data` + policy de update da própria linha + grant de `display_name, avatar_data` para `authenticated`). Enquanto a coluna não existir, o app detecta o erro, mostra “foto ainda não ativada no servidor” e o círculo com a inicial continua — login/sync não quebram.
+- Padrão sem foto: círculo com a **primeira letra** do nome e cor consistente (determinística pelo nome, igual em todas as telas).
+- Ajustes → Pessoas e acesso → **Minha foto**: escolher imagem, enquadrar quadrado (corte central + zoom e posição horizontal/vertical, sem biblioteca), salvar **256×256 JPEG qualidade ~0,8, abaixo de 40 KB** (se passar, a qualidade baixa até caber) só na própria linha (`user_id` + `house_id`). **Nunca** sobe a foto original. Remover volta à inicial nos dois apps.
+- Foto aparece em “Quem está acessando?”, no topo/perfil, na lista de membros da casa, nos PINs deste aparelho e nos responsáveis das notas. Cache local (`sf_avatars`, por usuário e por nome) para aparecer offline; a foto antiga de `db.profiles` continua como reserva histórica.
+
+**Parte 3 — Colar cupom inteiro + envio à despensa:**
+- Botão **“🧾 Colar cupom inteiro”** na tela inicial aceita o **mesmo bloco do Estoque/Tampermonkey**: cabeçalho `chave=valor` (`estabelecimento, data, hora, total, chave, observacoes` e aliases, incluindo `desconto`, `pagamento`, `banco`) + itens `nome;código;qtd;preço;categoria[;unidade]`, com as mesmas tolerâncias (separadores `;`/tab/vírgula, preço BR, comentários `#`/`//`, linha de título CSV e JSON quando viável). Botão de colar da área de transferência quando o navegador permite.
+- **Prévia antes de salvar**: estabelecimento, data e hora **com segundos**, total, desconto (campo próprio, alias ou extraído das observações), chave validada (UF/mês/dígito verificador), **“Ver itens desta nota”** recolhível com checkbox por item (vai/não vai à despensa), reconciliação **soma dos itens × total** mostrando diferença/desconto, escolha de destino e pagamento/banco/categoria financeira (cor). Campos da prévia são editáveis antes de salvar.
+- **Destino**: **Só Finanças / Só Despensa / Ambos** — Ambos pré-marcado e a última escolha é lembrada (`sf_receipt_destination`). **Só Despensa não lança despesa** (a prévia avisa com todas as letras); Só Finanças guarda a nota com snapshot dos itens sem mexer na despensa.
+- **Nota** guarda snapshot `items[]` (com o `send` de cada item), `time`, `discount`, chave e **status de envio** (`financas`/`enviado`/`pendente`) com **selo visível** na lista, nos relatórios e no detalhe (que também mostra os itens recolhíveis). Editar a nota manualmente preserva snapshot/status.
+- **Envio à despensa** escreve em `house_state` (a gaveta do Estoque): relê o `appData` atual, aplica o cupom em `receipts[]` (`appliedToStock`, `source:'soberania'`, `financeNoteId`, desconto) e soma os itens marcados ao estoque com a **mesma associação do Estoque**: código de barras prioritário (soma no dono preservando o nome dele), depois nome normalizado (sem código aprende o código; mesmo nome com código diferente vira variante), categoria do item só para item novo (ou preenche item sem categoria, nunca sobrescreve), `movements[]` de entrada com `source:'cupom'` e `receiptId`, `logs[]`, `compendium`, `lastUpdated`/`updated_at`/`updated_by`. Itens desmarcados não entram. A gravação é **condicional em `updated_at`** (PATCH com filtro): se a despensa mudou durante o envio, relê e reaplica sobre o mais novo (até 3 tentativas), sem apagar a mudança do outro aparelho.
+- **Duplicidade**: chave de 44 dígitos já existente nas Finanças **ou** na Despensa avisa na prévia e não relança sem confirmação explícita (“Confirmo lançar mesmo assim”); sem chave, confere estabelecimento+data+total nos dois lados. A conferência é refeita na hora de salvar/enviar.
+- **Offline/sem conta**: destino com despensa entra numa **fila pendente persistida** (`sf_pantry_queue`) com aviso na tela inicial e selo “⏳ Pendente p/ despensa” na nota; o envio é tentado automaticamente ao voltar a internet, ao abrir o app logado e após a sincronização inicial. Se ao enviar o cupom já existir na despensa sem confirmação, ele **não** é relançado e continua na fila com aviso.
+- **Tampermonkey — script único, sem duplicar**: o script continua só no repositório do Estoque, `emohouse-nfce.user.js` em https://github.com/Fabinhooh/Estoque_EMOHOUSE (botão “🏠 Copiar cupom EMOHOUSE” na consulta da NFC-e). O bloco copiado cola **nos dois apps**: no Estoque (despensa) ou aqui nas Finanças (com destino Ambos/Só Finanças/Só Despensa). Não há cópia do script neste repositório.
+- **PWA**: `sw.js` v1.4; requisições `*.supabase.co` nunca entram em cache.
+- **Testes**: harness com stubs (71 verificações): foto inicial/cor, corte central/zoom/posição, redução <40 KB, salvar/remover só na própria linha, coluna ausente; parser do bloco (aliases, tab/vírgula, comentários, JSON, desconto nas observações), prévia/reconciliação, três destinos, item desmarcado, duplicidade por chave e sem chave, associação por código/nome/variante/categoria, fila offline→volta, mudança simultânea simulada com reaplicação; `node --check`, servidor local 200, zero diálogos nativos, IDs sem duplicidade. Nenhum dado real foi alterado.
+
+Limitações honestas da v1.4: foto só salva depois que Fábio rodar `schema-supabase-avatar.sql` (até lá, inicial + aviso); a fila pendente vive neste aparelho/navegador (limpar dados do navegador apaga a fila — a nota com selo pendente continua nas Finanças); a gravação condicional depende de `updated_at` estar preenchido na linha da despensa (linhas antigas sem `updated_at` caem no PATCH comum); testes com stubs, sem aparelho/conta real — o primeiro cupom real colado nos dois sentidos é o teste final.
+
 ## Regras de continuidade
 
 1. Não remover IDs/funções nem quebrar `sf_1000`/backups sem migração documentada. (Exceção v1.3, documentada acima: remoção só do login local — gate de perfis e criação de usuário/PIN local.)
@@ -70,6 +96,6 @@ Limitações honestas da v1.3: convites só funcionam depois que Fábio rodar `s
 
 ## Roteiro das próximas partes (combinado com Fábio, parte por parte)
 
-- **Parte 3 — Cupons completos**: colar cupom inteiro e script Tampermonkey na consulta NFC-e; destino Só Soberania / Só EMOHOUSE / Ambos com prévia; itens do cupom como registro recolhível no Soberania (sem virar cadastro de produtos); categorias financeiras separadas das da despensa; chave de 44 dígitos contra duplicidade.
-- **Parte 4 — Refinamentos financeiros**: o que Fábio listar usando de verdade (ciclo configurável, fixas no cálculo se ele decidir, relatórios, vouchers, agenda), sempre um item por vez.
-- **Parte 5 — Sistema único EMOHOUSE**: depois do Soberania refinado e da ponte de cupons, unir Finanças + Despensa + Casa + Automações + Mais num sistema só, com login único. Não começar antes das partes anteriores.
+- **Parte 3 — Cupons completos**: ✅ entregue na v1.4 (colar cupom inteiro, destino Só Finanças / Só Despensa / Ambos com prévia, itens recolhíveis na nota, categorias separadas, chave contra duplicidade, fila offline; Tampermonkey único no repositório do Estoque).
+- **Parte 4 — Refinamentos financeiros**: o que Fábio listar usando de verdade (ciclo configurável, fixas no cálculo se ele decidir, relatórios, vouchers, agenda), sempre um item por vez. Nada de refinamento novo sem ele listar.
+- **Parte 5 — Sistema único EMOHOUSE (hub)**: depois do Soberania refinado, unir Finanças + Despensa + Casa + Automações + Mais num sistema só, com login único. Navegação imaginada: **Casa, Finanças, Despensa, Automações, Mais**. O hub central **sempre mostra a escolha de área ao entrar — nunca volta direto para a última área usada**. Não começar antes das partes anteriores.

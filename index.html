@@ -8,7 +8,7 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" href="icon-192.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="icon-192.svg">
-    <title>Soberania Financeira 1.3</title>
+    <title>Soberania Financeira 1.4</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         :root { --primary: #10b981; --bg: #ffffff; --text: #111827; --card: #f3f4f6; --u-color: #10b981; }
@@ -89,7 +89,7 @@
     <!-- USER GATE -->
     <div id="user-gate" class="fixed inset-0 z-[2000] bg-white flex flex-col items-center justify-center p-8 text-black transition-opacity duration-300 no-print">
         <div class="mb-12 text-center">
-            <h2 class="text-4xl font-black text-emerald-600 tracking-tighter">Soberania<span class="text-gray-300 text-2xl ml-1">1.3</span></h2>
+            <h2 class="text-4xl font-black text-emerald-600 tracking-tighter">Soberania<span class="text-gray-300 text-2xl ml-1">1.4</span></h2>
             <p class="mt-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Finanças da casa EMOHOUSE</p>
         </div>
         <p id="syncStatus" class="mb-4 text-xs font-black text-emerald-700 bg-emerald-50 border border-emerald-100 px-4 py-2 rounded-full" aria-live="polite">🔐 Entre com sua conta</p>
@@ -222,6 +222,8 @@
             </div>
             <div class="space-y-3">
                 <button onclick="openEntry()" class="w-full bg-emerald-500 text-white py-5 rounded-3xl font-black shadow-xl uppercase">NOVA NOTA</button>
+                <button onclick="openPasteReceipt()" class="w-full bg-teal-600 text-white py-4 rounded-3xl font-black shadow-md uppercase">🧾 Colar cupom inteiro</button>
+                <p id="pantryQueueInfo" class="hidden text-xs font-black text-amber-800 bg-amber-50 border border-amber-200 rounded-2xl p-3" role="status"></p>
                 <button onclick="openManageNotes()" class="w-full bg-white text-emerald-600 border-2 border-emerald-500 py-4 rounded-3xl font-black shadow-md uppercase">GERENCIAR NOTAS</button>
             </div>
         </section>
@@ -372,6 +374,15 @@
                     <div class="border-t border-gray-100 pt-3">
                         <p class="text-sm font-black uppercase mb-1">Pessoas e acesso</p>
                         <p class="text-[11px] font-bold opacity-60 mb-3">A entrada é o login de verdade (mesma conta do Estoque). Pessoa nova só entra por convite — não existe mais usuário local criado neste aparelho. O PIN é só identificação rápida neste aparelho: não sincroniza e não substitui a senha.</p>
+                        <p class="text-[11px] font-black uppercase opacity-60 mb-1">Minha foto</p>
+                        <div id="myAvatarBox" class="flex items-center gap-3 bg-gray-50 border border-gray-100 rounded-2xl p-3 mb-2"></div>
+                        <div class="flex gap-2 mb-1">
+                            <button type="button" onclick="triggerInput('myAvatarInput')" class="flex-1 bg-emerald-500 text-white rounded-xl font-black text-xs uppercase">Escolher foto</button>
+                            <button type="button" id="btnRemoveAvatar" onclick="removeMyAvatar()" class="hidden flex-1 bg-red-50 text-red-600 border border-red-200 rounded-xl font-black text-xs uppercase">Remover foto</button>
+                            <input type="file" id="myAvatarInput" accept="image/*" class="hidden" onchange="handleAvatarFile(event)">
+                        </div>
+                        <p id="myAvatarMsg" class="text-[11px] font-bold text-amber-700 mb-3" aria-live="polite"></p>
+                        <p class="text-[11px] font-bold opacity-60 mb-3">A foto é opcional, fica reduzida (quadrada, 256px) na sua linha da casa e aparece igual no Estoque e nas Finanças. Sem foto, aparece o círculo com a sua inicial.</p>
                         <p class="text-[11px] font-black uppercase opacity-60 mb-1">Quem está na casa</p>
                         <div id="houseMembersList" class="flex flex-col gap-2 mb-3"><p class="text-xs font-bold opacity-60">Entre na conta para ver os membros da casa.</p></div>
                         <label for="inviteName" class="field-label">Convidar pessoa (nome opcional)</label>
@@ -400,7 +411,7 @@
                     <p class="text-sm font-black uppercase">Instalar o app</p>
                     <p class="text-xs font-bold opacity-70">Android/Chrome: menu ⋮ → “Instalar app” ou “Adicionar à tela inicial”. iPhone/Safari: Compartilhar → “Adicionar à Tela de Início”. Depois de abrir uma vez com internet, o app funciona offline; seus dados continuam neste aparelho.</p>
                     <button id="btn-install-app" onclick="installApp()" class="hidden w-full bg-emerald-500 text-white rounded-xl font-black text-xs uppercase">Instalar agora</button>
-                    <p class="text-[10px] font-bold opacity-50">Soberania Financeira 1.3 · Entrada por login, convites para pessoa nova, offline rotulado e medidor de armazenamento.</p>
+                    <p class="text-[10px] font-bold opacity-50">Soberania Financeira 1.4 · Foto de perfil da casa e cupons Finanças↔Despensa (colar cupom inteiro, destino e fila offline).</p>
                 </div>
                 <div class="card p-4 space-y-2">
                     <button onclick="exportData()" class="w-full text-left py-3 border-b text-sm font-bold flex justify-between">Exportar Backup <span>📥</span></button>
@@ -680,6 +691,41 @@
             <p id="first-sync-backup-note" class="text-[11px] font-bold text-gray-400 mt-4"></p>
         </div>
     </div>
+
+    <!-- MODAL COLAR CUPOM INTEIRO (v1.4 Parte 3) -->
+    <div id="mod-paste-receipt" class="modal no-print">
+        <div class="bg-white p-6 rounded-3xl w-full max-w-md text-black max-h-[95vh] overflow-y-auto">
+            <h3 class="font-black mb-2 uppercase text-center text-lg text-teal-700">Colar cupom inteiro</h3>
+            <p class="text-[11px] font-bold text-gray-500 mb-3">Mesmo bloco do Estoque e do script Tampermonkey da consulta NFC-e: cabeçalho <span class="font-mono">estabelecimento=… data=… hora=… total=… chave=…</span> e um item por linha <span class="font-mono">nome;código;qtd;preço;categoria</span>. Você confere a prévia e escolhe o destino antes de salvar.</p>
+            <label for="pasteReceiptText" class="field-label">Bloco do cupom</label>
+            <textarea id="pasteReceiptText" rows="7" placeholder="estabelecimento=Combo Atacadista&#10;data=13/12/2026&#10;hora=13:31:35&#10;total=81,38&#10;chave=4226…&#10;Farinha de mandioca;07896363800042;1;3,78;Alimentos" class="w-full p-3 border rounded-xl text-xs font-mono mb-2"></textarea>
+            <div class="flex gap-2 mb-3">
+                <button type="button" onclick="pasteReceiptFromClipboard()" class="flex-1 py-3 bg-white border border-teal-300 text-teal-700 rounded-xl text-[11px] font-black uppercase">Colar da área de transferência</button>
+                <button type="button" onclick="analyzePasteReceipt()" class="flex-1 py-3 bg-teal-600 text-white rounded-xl text-[11px] font-black uppercase">Conferir prévia</button>
+            </div>
+            <p id="pasteMsg" class="text-xs font-bold text-red-500 min-h-[18px] mb-2" aria-live="polite"></p>
+            <div id="pastePreview"></div>
+            <button onclick="closeMod('mod-paste-receipt')" class="w-full mt-4 p-3 bg-gray-200 rounded-xl font-bold text-sm uppercase">Fechar</button>
+        </div>
+    </div>
+
+    <!-- MODAL ENQUADRAR FOTO (v1.4) -->
+    <div id="mod-avatar-crop" class="modal no-print">
+        <div class="bg-white p-6 rounded-3xl w-full max-w-sm text-black max-h-[95vh] overflow-y-auto text-center">
+            <h3 class="font-black mb-2 uppercase">Enquadrar foto</h3>
+            <p class="text-[11px] font-bold text-gray-500 mb-3">Corte quadrado a partir do centro. Ajuste o zoom e a posição; salvamos só a versão reduzida (256×256), nunca a foto original.</p>
+            <canvas id="avatarCropCanvas" width="256" height="256" class="w-56 h-56 rounded-full mx-auto border-4 border-emerald-100 shadow object-cover" aria-label="Prévia do enquadramento da foto"></canvas>
+            <div class="text-left space-y-3 mt-4">
+                <div><label for="avatarZoom" class="field-label">Zoom</label><input id="avatarZoom" type="range" min="1" max="3" step="0.05" value="1" oninput="refreshAvatarCropPreview()" class="w-full accent-emerald-600"></div>
+                <div><label for="avatarPosX" class="field-label">Posição horizontal</label><input id="avatarPosX" type="range" min="-100" max="100" step="1" value="0" oninput="refreshAvatarCropPreview()" class="w-full accent-emerald-600"></div>
+                <div><label for="avatarPosY" class="field-label">Posição vertical</label><input id="avatarPosY" type="range" min="-100" max="100" step="1" value="0" oninput="refreshAvatarCropPreview()" class="w-full accent-emerald-600"></div>
+            </div>
+            <div class="flex gap-2 mt-5">
+                <button onclick="closeMod('mod-avatar-crop')" class="flex-1 p-3 bg-gray-200 rounded-xl font-bold text-sm uppercase">Cancelar</button>
+                <button onclick="confirmAvatarCrop()" class="flex-1 p-3 bg-emerald-500 text-white rounded-xl font-black text-sm uppercase">Salvar foto</button>
+            </div>
+        </div>
+    </div>
     <div id="toast-wrap" aria-live="polite" aria-atomic="false"></div>
     <div id="mod-confirm" class="modal no-print" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
         <div class="bg-white p-6 rounded-3xl w-full max-w-sm text-black">
@@ -711,7 +757,7 @@
     <script>
 
         // ===== v1.1 Parte 1 — fundação segura/acessível (sem mudar a base sf_1000) =====
-        const APP_VERSION = '1.3';
+        const APP_VERSION = '1.4';
         function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
         function encArg(v) { return "'" + encodeURIComponent(String(v ?? '')).replace(/'/g, '%27') + "'"; }
         function decArg(v) { try { return decodeURIComponent(String(v ?? '')); } catch(e) { return String(v ?? ''); } }
@@ -768,7 +814,8 @@
             if(!d.profiles || typeof d.profiles!=='object' || !Object.keys(d.profiles).length) d.profiles=defaultData().profiles;
             Object.keys(d.profiles).forEach(k=>{ const p=d.profiles[k]||{}; d.profiles[k]={name:String(p.name||k), photo:p.photo||null, color:safeColor(p.color)}; });
             const fix=(arr,fields)=>arr.forEach((x,i)=>{ if(!x||typeof x!=='object') arr[i]=x={}; if(x.id===undefined||x.id===null||x.id==='') x.id=Date.now()+i; fields.forEach(f=>{ if(x[f]===undefined) x[f]=(f==='photos'?[]:(f==='used'||f==='showOnCal'?false:'')); }); if(!Array.isArray(x.photos)) x.photos=x.photos?[x.photos]:[]; });
-            fix(d.notes,['date','store','val','key','method','bank','color','photos','user']);
+            fix(d.notes,['date','store','val','key','method','bank','color','photos','user','time','discount','pantryStatus','destination','notes','source','pantryReceiptId']);
+            d.notes.forEach(n=>{ if(!Array.isArray(n.items)) n.items=[]; });
             fix(d.vouchers,['store','val','code','dateGen','dateExp','photos','used']);
             fix(d.reminders,['text','date','showOnCal','color']);
             fix(d.fixedExpenses,['name','day','val','color']);
@@ -927,7 +974,10 @@
             document.documentElement.style.setProperty('--u-color', p.color);
             document.getElementById('header-user').innerText = p.name;
             const c = document.getElementById('user-avatar-container');
-            c.innerHTML = safeImg(p.photo) ? `<img src="${safeImg(p.photo)}" alt="Foto de ${esc(p.name)}">` : esc(p.name.substring(0,2).toUpperCase());
+            const housePhoto = (typeof avatarForName === 'function') ? (avatarForName(p.name) || ((typeof Sync !== 'undefined' && Sync.displayName === p.name && typeof myAvatarData === 'function') ? myAvatarData() : '')) : '';
+            const photo = housePhoto || p.photo;
+            c.style.backgroundColor = avatarColorFor(p.name);
+            c.innerHTML = safeImg(photo) ? `<img src="${safeImg(photo)}" alt="Foto de ${esc(p.name)}">` : esc(avatarInitial(p.name));
         }
         
         function openUsersMod() {
@@ -942,7 +992,7 @@
                 list.innerHTML += `
                     <div class="flex justify-between items-center p-3 bg-gray-50 rounded-xl border border-gray-100">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-[10px] bg-cover bg-center shadow-sm" style="background-color: ${safeColor(p.color)}; ${safeImg(p.photo) ? `background-image:url(&quot;${safeImg(p.photo)}&quot;)`:''}">${p.photo?'':esc(p.name.substring(0,2).toUpperCase())}</div>
+                            ${avatarHtml(p.name, avatarForName(p.name) || p.photo, 'w-10 h-10 text-sm')}
                             <span class="font-black text-sm">${esc(p.name)}</span>
                         </div>
                         <div class="flex gap-2">
@@ -1221,7 +1271,8 @@
                                     ${(n.color && n.color !== 'NONE' && db.cfg.useColors) ? `<div class="w-2.5 h-2.5 rounded-full shadow-sm" style="background-color: ${safeColor(n.color)}"></div>` : ''}
                                     <p class="font-black text-sm leading-tight text-gray-800">${esc(n.store)}</p>
                                 </div>
-                                <p class="text-[9px] font-bold opacity-50 uppercase">${formatDate(n.date)} | ${esc(n.method)}</p>
+                                <p class="text-[9px] font-bold opacity-50 uppercase">${formatDate(n.date)}${n.time ? ' ' + esc(n.time) : ''} | ${esc(n.method)}</p>
+                                ${pantryStatusBadge(n)}
                             </div>
                             <p class="font-black text-emerald-600 text-lg">R$ ${parseFloat(n.val).toLocaleString('pt-BR',{minimumFractionDigits:2})}</p>
                         </div>
@@ -1563,7 +1614,8 @@
                 }).reverse().forEach(n => {
                     total += parseFloat(n.val);
                     list.innerHTML += `<div class="card p-4 border cursor-pointer active:scale-95 transition" onclick="openDetailById(${encArg(n.id)}, false)">
-                        <div class="flex justify-between text-[9px] font-bold opacity-40 mb-1 uppercase"><span>${formatDate(n.date)}</span><span>${esc(n.user)} | ${esc(n.method)}</span></div>
+                        <div class="flex justify-between text-[9px] font-bold opacity-40 mb-1 uppercase"><span>${formatDate(n.date)}${n.time ? ' ' + esc(n.time) : ''}</span><span>${esc(n.user)} | ${esc(n.method)}</span></div>
+                        ${pantryStatusBadge(n)}
                         <div class="flex justify-between items-center">
                             <div class="flex items-center gap-2">
                                 ${(n.color && n.color !== 'NONE' && db.cfg.useColors) ? `<div class="w-3 h-3 rounded-full shadow-sm" style="background-color: ${safeColor(n.color)}"></div>` : ''}
@@ -1707,7 +1759,10 @@
                         <p class="text-4xl font-black text-emerald-600 mt-2 tracking-tighter border-b pb-4 mb-4">R$ ${parseFloat(item.val).toLocaleString('pt-BR', {minimumFractionDigits: 2})}</p>
                     </div>
                     <div class="space-y-4 text-sm px-2">
-                        <div class="flex justify-between border-b border-gray-100 pb-2"><span class="opacity-40 font-bold uppercase text-[10px]">Data</span><span class="font-black text-gray-800">${formatDate(item.date)}</span></div>
+                        <div class="flex justify-between border-b border-gray-100 pb-2"><span class="opacity-40 font-bold uppercase text-[10px]">Data</span><span class="font-black text-gray-800">${formatDate(item.date)}${item.time ? ' às ' + esc(item.time) : ''}</span></div>
+                        ${item.pantryStatus ? `<div class="flex justify-between border-b border-gray-100 pb-2 items-center"><span class="opacity-40 font-bold uppercase text-[10px]">Destino</span>${pantryStatusBadge(item)}</div>` : ''}
+                        ${parseFloat(item.discount) > 0 ? `<div class="flex justify-between border-b border-gray-100 pb-2"><span class="opacity-40 font-bold uppercase text-[10px]">Desconto</span><span class="font-black text-gray-800">${money(item.discount)}</span></div>` : ''}
+                        ${(item.items||[]).length ? `<details class="border border-gray-100 rounded-2xl p-3 bg-gray-50"><summary class="text-[10px] font-black uppercase cursor-pointer">Ver itens desta nota (${item.items.length})</summary><div class="space-y-1 mt-2">${item.items.map(i=>`<div class="flex justify-between gap-2 text-xs font-bold"><span class="truncate">${esc(i.name)} <span class="opacity-50">${esc(fmtQtyPantry(parseFloat(i.qty)||0))} ${esc(i.unit||'un')} × ${money(i.price)}${i.cat ? ' · ' + esc(i.cat) : ''}${i.send===false ? ' · não foi p/ despensa' : ''}</span></span><span class="font-black text-emerald-600">${money((parseFloat(i.qty)||0)*(parseFloat(i.price)||0))}</span></div>`).join('')}</div></details>` : ''}
                         <div class="flex justify-between border-b border-gray-100 pb-2"><span class="opacity-40 font-bold uppercase text-[10px]">Pagamento</span><span class="font-black text-gray-800">${esc(item.method)}</span></div>
                         <div class="flex justify-between border-b border-gray-100 pb-2"><span class="opacity-40 font-bold uppercase text-[10px]">Instituição</span><span class="font-black text-gray-800">${esc(item.bank || '---')}</span></div>
                         <div class="flex justify-between border-b border-gray-100 pb-2"><span class="opacity-40 font-bold uppercase text-[10px]">Responsável</span><span class="font-black text-gray-800">${esc(item.user)}</span></div>
@@ -1777,7 +1832,7 @@
             setTimeout(()=>URL.revokeObjectURL(url),1000);
         }
         function exportData() {
-            downloadJson(db, `Soberania_1_3_Backup_${new Date().toISOString().slice(0,10)}.json`);
+            downloadJson(db, `Soberania_1_4_Backup_${new Date().toISOString().slice(0,10)}.json`);
             toast('Backup exportado.');
         }
         function importData(e) {
@@ -1827,7 +1882,7 @@
             };
             if(!data.date || !data.store || !data.val) return toast("Preencha Data, Estabelecimento e Valor.","warning");
             if(data.key && !parseAccessKey(data.key).valid) toast('Atenção: '+parseAccessKey(data.key).error+' A nota foi salva mesmo assim para você corrigir depois.','warning');
-            if(editingId) { const i = db.notes.findIndex(n => String(n.id) === String(editingId)); db.notes[i] = data; }
+            if(editingId) { const i = db.notes.findIndex(n => String(n.id) === String(editingId)); const old = db.notes[i] || {}; db.notes[i] = { ...old, ...data, items:old.items || [], pantryStatus:old.pantryStatus || '', destination:old.destination || '', discount:old.discount || 0, time:old.time || '', notes:old.notes || '', source:old.source || '' }; }
             else { db.notes.push(data); }
             if(!save()) return; closeMod('mod-entry'); toast(editingId?'Nota atualizada.':'Nota salva.'); renderHome(); renderCalendar(); renderReports();
             if(document.getElementById('mod-manage-notes').classList.contains('active')) renderManageNotes();
@@ -2060,15 +2115,24 @@
             },
             async loadMembership() {
                 const uid = this.session && this.session.user ? this.session.user.id : '';
-                const rows = await this.api('/rest/v1/house_members?select=house_id,display_name&user_id=eq.' + encodeURIComponent(uid));
+                let rows;
+                try {
+                    rows = await this.api('/rest/v1/house_members?select=house_id,display_name,avatar_data&user_id=eq.' + encodeURIComponent(uid));
+                    avatarColumnMissing = false;
+                } catch(e) {
+                    if(!isAvatarColumnMissing(e)) throw e;
+                    avatarColumnMissing = true; // SQL do avatar ainda não rodado: inicial continua
+                    rows = await this.api('/rest/v1/house_members?select=house_id,display_name&user_id=eq.' + encodeURIComponent(uid));
+                }
                 if(rows && rows.length) {
                     this.houseId = rows[0].house_id;
                     try { if(localStorage.getItem('sf_synced_house') === this.houseId) this.everSynced = true; } catch(e) {}
                     if(rows[0].display_name) this.displayName = rows[0].display_name;
                     try {
-                        const members = await this.api('/rest/v1/house_members?select=display_name,user_id&house_id=eq.' + encodeURIComponent(this.houseId));
+                        const members = await this.api('/rest/v1/house_members?select=display_name,user_id' + (avatarColumnMissing ? '' : ',avatar_data') + '&house_id=eq.' + encodeURIComponent(this.houseId));
                         this.members = Array.isArray(members) ? members : [];
-                    } catch(e) { this.members = rows.map(r => ({ display_name:r.display_name, user_id:uid })); }
+                    } catch(e) { this.members = rows.map(r => ({ display_name:r.display_name, user_id:uid, avatar_data:r.avatar_data || null })); }
+                    saveAvatarCache();
                 } else {
                     this.houseId = null; this.members = [];
                 }
@@ -2496,11 +2560,12 @@
         }
         function renderHouseMembers() {
             const box=document.getElementById('houseMembersList'); if(!box) return;
-            if(!Sync.session) { box.innerHTML='<p class="text-xs font-bold opacity-60">Entre na conta para ver os membros da casa.</p>'; return; }
+            if(!Sync.session) { renderMyAvatar(); box.innerHTML='<p class="text-xs font-bold opacity-60">Entre na conta para ver os membros da casa.</p>'; return; }
             if(!Sync.houseId) { box.innerHTML='<p class="text-xs font-bold opacity-60">Você ainda não entrou na casa. Use um código de convite para entrar.</p>'; return; }
             const myId=Sync.session.user ? Sync.session.user.id : '';
+            renderMyAvatar();
             box.innerHTML = (Sync.members.length ? Sync.members.map(m =>
-                '<div class="flex items-center justify-between bg-gray-50 border border-gray-100 rounded-2xl p-3"><span class="font-black text-sm">' + esc(m.display_name || 'Sem nome') + (m.user_id===myId ? ' <span class="text-[10px] text-emerald-600 uppercase">você</span>' : '') + '</span></div>'
+                '<div class="flex items-center gap-3 bg-gray-50 border border-gray-100 rounded-2xl p-3">' + avatarHtml(m.display_name || 'Sem nome', m.avatar_data || avatarForName(m.display_name), 'w-10 h-10 text-sm') + '<span class="font-black text-sm">' + esc(m.display_name || 'Sem nome') + (m.user_id===myId ? ' <span class="text-[10px] text-emerald-600 uppercase">você</span>' : '') + '</span></div>'
             ).join('') : '<p class="text-xs font-bold opacity-60">Nenhum membro visível para sua conta.</p>')
             + '<p class="text-[11px] font-bold opacity-50">Remover membro não é feito pelo app; quem administra a casa faz isso no painel do Supabase.</p>';
         }
@@ -2540,7 +2605,7 @@
         function downloadPreSyncBackup() {
             let data=db;
             try { const raw=JSON.parse(localStorage.getItem('sf_backup_pre_sync') || 'null'); if(raw && raw.data) data=raw.data; } catch(e) {}
-            downloadJson(data, 'Soberania_1_3_Copia_Antes_Sincronizar_' + new Date().toISOString().slice(0,10) + '.json');
+            downloadJson(data, 'Soberania_1_4_Copia_Antes_Sincronizar_' + new Date().toISOString().slice(0,10) + '.json');
             toast('Cópia JSON baixada. Guarde esse arquivo como segurança.','success');
         }
         function countSummary(d) {
@@ -2606,10 +2671,8 @@
             const box=document.getElementById('peopleList'); if(!box) return;
             box.innerHTML = loadPeople().map(p => {
                 const prof=db.profiles[p.name] || { name:p.name, color:'#10b981', photo:null };
-                const bg=safeImg(prof.photo) ? 'background-image:url(&quot;' + safeImg(prof.photo) + '&quot;);' : '';
-                const txt=prof.photo ? '' : p.name.substring(0,2).toUpperCase();
                 return '<button type="button" onclick="showPinPanelFor(' + encArg(p.name) + ')" class="w-full flex items-center gap-3 bg-gray-50 border border-gray-100 rounded-3xl p-3 text-left shadow-sm">'
-                    + '<span class="w-14 h-14 rounded-full flex items-center justify-center text-white font-black bg-cover bg-center" style="background-color:' + safeColor(prof.color) + ';' + bg + '">' + esc(txt) + '</span>'
+                    + avatarHtml(p.name, avatarForName(p.name) || prof.photo, 'w-14 h-14 text-xl')
                     + '<span class="font-black text-gray-800 uppercase text-sm">' + esc(p.name) + '</span></button>';
             }).join('');
         }
@@ -2654,7 +2717,7 @@
             const list=loadPeople();
             box.innerHTML = list.length ? list.map(p =>
                 '<div class="flex items-center justify-between gap-2 bg-gray-50 border border-gray-100 rounded-2xl p-3">'
-                + '<span class="font-black text-sm">' + esc(p.name) + (unlockedPerson===p.name ? ' <span class="text-[10px] text-emerald-600 uppercase">você agora</span>' : '') + '</span>'
+                + '<span class="flex items-center gap-2">' + avatarHtml(p.name, avatarForName(p.name) || ((db.profiles[p.name]||{}).photo), 'w-9 h-9 text-xs') + '<span class="font-black text-sm">' + esc(p.name) + (unlockedPerson===p.name ? ' <span class="text-[10px] text-emerald-600 uppercase">você agora</span>' : '') + '</span></span>'
                 + '<span class="flex gap-2"><button type="button" onclick="personPinChangeFlow(' + encArg(p.name) + ')" class="px-3 bg-white border rounded-xl text-[10px] font-black uppercase">Alterar PIN</button>'
                 + '<button type="button" onclick="personRemoveFlow(' + encArg(p.name) + ')" class="px-3 bg-red-50 border border-red-100 text-red-600 rounded-xl text-[10px] font-black uppercase">Remover</button></span></div>'
             ).join('') : '<p class="text-xs font-bold opacity-60">Nenhum PIN neste aparelho ainda.</p>';
@@ -2827,6 +2890,7 @@
         function cancelResetPassword() { recoveryToken=''; recoveryEmail=''; showGatePanel('authPanel'); }
         function bootSync() {
             Sync.init();
+            renderMyAvatar(); renderPantryQueueInfo();
             renderPeopleSettings();
             renderHouseMembers();
             renderStorageInfo();
@@ -2846,7 +2910,7 @@
                 return;
             }
             // Já logado neste aparelho: PIN por pessoa (funciona offline também).
-            Sync.initialSync();
+            Sync.initialSync().then(() => processPantryQueue());
             if(peopleEnabled()) {
                 const prefs=peoplePrefs();
                 if(prefs.rememberLast && prefs.lastPerson && findPerson(prefs.lastPerson)) showPinPanelFor(encodeURIComponent(prefs.lastPerson));
@@ -2858,6 +2922,687 @@
                 else afterAccountEntry();
             }
         }
+
+
+        // ===== v1.4 — Foto de perfil (house_members.avatar_data) + Parte 3 cupons Finanças↔Despensa =====
+        // Desenho: Soberania = valores; Estoque = matéria. Categorias separadas.
+        // A foto é a MESMA nos dois apps porque mora em house_members (não em db.profiles).
+        const AVATAR_PALETTE = ['#059669','#2563eb','#7c3aed','#db2777','#ea580c','#0891b2','#65a30d','#9333ea'];
+        let avatarColumnMissing = false;
+        let avatarCache = { byUserId:{}, byName:{} };
+        try { const c = JSON.parse(localStorage.getItem('sf_avatars') || '{}'); if(c && typeof c === 'object') avatarCache = { byUserId:c.byUserId || {}, byName:c.byName || {} }; } catch(e) {}
+        function avatarColorFor(name) {
+            const s = String(name || '?'); let h = 0;
+            for(let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+            return AVATAR_PALETTE[h % AVATAR_PALETTE.length];
+        }
+        function avatarInitial(name) { const s = String(name || '').trim(); return s ? s.charAt(0).toUpperCase() : '?'; }
+        function avatarForName(name) {
+            const m = (Sync.members || []).find(x => String(x.display_name || '').trim().toLowerCase() === String(name || '').trim().toLowerCase());
+            if(m && m.avatar_data) return m.avatar_data;
+            if(m && m.user_id && avatarCache.byUserId[m.user_id]) return avatarCache.byUserId[m.user_id];
+            return avatarCache.byName[String(name || '')] || '';
+        }
+        function myAvatarData() {
+            const uid = Sync.session && Sync.session.user ? Sync.session.user.id : '';
+            const m = (Sync.members || []).find(x => x.user_id === uid);
+            if(m && m.avatar_data) return m.avatar_data;
+            if(uid && avatarCache.byUserId[uid]) return avatarCache.byUserId[uid];
+            return avatarForName(Sync.displayName || currentUser || '');
+        }
+        function avatarHtml(name, photo, sizeCls) {
+            const img = safeImg(photo);
+            const cls = sizeCls || 'w-10 h-10 text-sm';
+            if(img) return '<span class="' + cls + ' rounded-full overflow-hidden shrink-0 inline-flex items-center justify-center bg-gray-200"><img src="' + img + '" alt="Foto de ' + esc(name || '') + '" class="w-full h-full object-cover"></span>';
+            return '<span class="' + cls + ' rounded-full shrink-0 inline-flex items-center justify-center text-white font-black" style="background-color:' + avatarColorFor(name) + '" aria-hidden="true">' + esc(avatarInitial(name)) + '</span>';
+        }
+        function saveAvatarCache() {
+            (Sync.members || []).forEach(m => {
+                if(m.user_id) { if(m.avatar_data) avatarCache.byUserId[m.user_id] = m.avatar_data; else delete avatarCache.byUserId[m.user_id]; }
+                if(m.display_name) { if(m.avatar_data) avatarCache.byName[m.display_name] = m.avatar_data; else delete avatarCache.byName[m.display_name]; }
+            });
+            try { localStorage.setItem('sf_avatars', JSON.stringify(avatarCache)); } catch(e) {}
+        }
+        function isAvatarColumnMissing(e) {
+            const msg = String((e && e.message) || e || '');
+            return /avatar_data/i.test(msg) && (/column|coluna|schema cache|does not exist|não existe|PGRST204|42703/i.test(msg) || (e && (e.code === '42703' || e.code === 'PGRST204')));
+        }
+        const AVATAR_NOT_ACTIVE_MSG = 'A foto ainda não foi ativada no servidor: quem administra a casa precisa rodar o SQL schema-supabase-avatar.sql no Supabase. Por enquanto, sua inicial continua aparecendo.';
+        function renderMyAvatar() {
+            const box = document.getElementById('myAvatarBox'); if(!box) return;
+            const name = Sync.displayName || currentUser || 'Você';
+            const photo = myAvatarData();
+            box.innerHTML = avatarHtml(name, photo, 'w-16 h-16 text-2xl')
+                + '<div class="flex-1 min-w-0"><p class="font-black text-sm">' + esc(name) + '</p>'
+                + '<p class="text-[11px] font-bold opacity-60">' + (photo ? 'Foto de perfil ativa — a mesma no Estoque e nas Finanças.' : 'Sem foto: aparece o círculo com a sua inicial. A foto é opcional e vale para Estoque e Finanças.') + '</p></div>';
+            const rm = document.getElementById('btnRemoveAvatar'); if(rm) rm.classList.toggle('hidden', !photo);
+            const msg = document.getElementById('myAvatarMsg');
+            if(msg && avatarColumnMissing) msg.textContent = AVATAR_NOT_ACTIVE_MSG;
+        }
+        // --- Enquadramento quadrado simples (corte central + zoom/posição, sem biblioteca) ---
+        let avatarCrop = { img:null, zoom:1, offsetX:0, offsetY:0 };
+        function avatarCropRect(imgW, imgH, zoom, offsetX, offsetY) {
+            const base = Math.min(imgW, imgH);
+            const size = Math.max(10, base / Math.max(1, zoom || 1));
+            const slackX = (imgW - size) / 2, slackY = (imgH - size) / 2;
+            const sx = Math.min(imgW - size, Math.max(0, slackX + (offsetX || 0) / 100 * slackX));
+            const sy = Math.min(imgH - size, Math.max(0, slackY + (offsetY || 0) / 100 * slackY));
+            return { sx, sy, size };
+        }
+        function drawAvatarCrop(canvas, img, zoom, offsetX, offsetY) {
+            const ctx = canvas.getContext('2d');
+            const r = avatarCropRect(img.width, img.height, zoom, offsetX, offsetY);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, r.sx, r.sy, r.size, r.size, 0, 0, canvas.width, canvas.height);
+            return r;
+        }
+        function avatarDataUrl(canvas) {
+            // 256x256 JPEG ~0.8; se passar de ~40 KB, baixa a qualidade (nunca o original).
+            let quality = 0.8, url = canvas.toDataURL('image/jpeg', quality);
+            while(url.length * 3 / 4 > 39 * 1024 && quality > 0.35) { quality = Math.round((quality - 0.1) * 100) / 100; url = canvas.toDataURL('image/jpeg', quality); }
+            return url;
+        }
+        function handleAvatarFile(e) {
+            const f = e.target.files && e.target.files[0]; e.target.value = '';
+            if(!f) return;
+            if(!Sync.session) { toast('Entre na conta para salvar a foto de perfil da casa.', 'warning'); return; }
+            const r = new FileReader();
+            r.onload = ev => {
+                const img = new Image();
+                img.onload = () => {
+                    avatarCrop = { img, zoom:1, offsetX:0, offsetY:0 };
+                    document.getElementById('avatarZoom').value = '1';
+                    document.getElementById('avatarPosX').value = '0';
+                    document.getElementById('avatarPosY').value = '0';
+                    refreshAvatarCropPreview();
+                    openModal('mod-avatar-crop');
+                };
+                img.onerror = () => toast('Não consegui ler essa imagem. Tente outra foto.', 'error');
+                img.src = ev.target.result;
+            };
+            r.readAsDataURL(f);
+        }
+        function refreshAvatarCropPreview() {
+            if(!avatarCrop.img) return;
+            avatarCrop.zoom = parseFloat(document.getElementById('avatarZoom').value) || 1;
+            avatarCrop.offsetX = parseFloat(document.getElementById('avatarPosX').value) || 0;
+            avatarCrop.offsetY = parseFloat(document.getElementById('avatarPosY').value) || 0;
+            drawAvatarCrop(document.getElementById('avatarCropCanvas'), avatarCrop.img, avatarCrop.zoom, avatarCrop.offsetX, avatarCrop.offsetY);
+        }
+        async function saveAvatarData(dataUrl) {
+            const uid = Sync.session && Sync.session.user ? Sync.session.user.id : '';
+            if(!uid || !Sync.houseId) throw new Error('Entre na conta da casa para salvar a foto.');
+            const rows = await Sync.api('/rest/v1/house_members?user_id=eq.' + encodeURIComponent(uid) + '&house_id=eq.' + encodeURIComponent(Sync.houseId), {
+                method:'PATCH', headers:{ 'Prefer':'return=representation' }, body:JSON.stringify({ avatar_data:dataUrl })
+            });
+            if(!rows || !rows.length) throw new Error('Não encontrei sua linha de membro da casa para salvar a foto.');
+            const m = (Sync.members || []).find(x => x.user_id === uid);
+            if(m) m.avatar_data = dataUrl; else Sync.members.push({ display_name:Sync.displayName, user_id:uid, avatar_data:dataUrl });
+            avatarColumnMissing = false;
+            saveAvatarCache(); renderMyAvatar(); renderHouseMembers(); if(currentUser) updateAvatarUI(); renderPeopleGate();
+        }
+        async function confirmAvatarCrop() {
+            if(!avatarCrop.img) return;
+            const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = 256;
+            drawAvatarCrop(canvas, avatarCrop.img, avatarCrop.zoom, avatarCrop.offsetX, avatarCrop.offsetY);
+            const dataUrl = avatarDataUrl(canvas);
+            try {
+                await saveAvatarData(dataUrl);
+                closeModal('mod-avatar-crop');
+                toast('Foto de perfil salva (reduzida). Ela aparece igual no Estoque e nas Finanças.', 'success');
+            } catch(err) {
+                if(isAvatarColumnMissing(err)) {
+                    avatarColumnMissing = true; renderMyAvatar();
+                    closeModal('mod-avatar-crop');
+                    toast(AVATAR_NOT_ACTIVE_MSG, 'warning', '', null, 9000);
+                } else toast('Não consegui salvar a foto: ' + ((err && err.message) || err), 'error');
+            }
+        }
+        async function removeMyAvatar() {
+            if(!myAvatarData()) return;
+            if(!await confirmAction('Remover sua foto de perfil? Volta o círculo com a sua inicial, aqui e no Estoque.', { title:'Remover foto', okLabel:'Remover', danger:false })) return;
+            try { await saveAvatarData(null); toast('Foto removida. Sua inicial voltou a aparecer.', 'success'); }
+            catch(err) {
+                if(isAvatarColumnMissing(err)) { avatarColumnMissing = true; renderMyAvatar(); toast(AVATAR_NOT_ACTIVE_MSG, 'warning', '', null, 9000); }
+                else toast('Não consegui remover a foto: ' + ((err && err.message) || err), 'error');
+            }
+        }
+
+        // ===== Parte 3 — Colar cupom inteiro (mesmo bloco do Estoque/Tampermonkey) =====
+        const UNIT_ALIASES_PANTRY = { un:'un', unidade:'un', unidades:'un', kg:'kg', quilo:'kg', quilos:'kg', g:'g', grama:'g', gramas:'g', l:'L', litro:'L', litros:'L', ml:'ml', pct:'pct', pacote:'pct', pacotes:'pct', cx:'cx', caixa:'cx', caixas:'cx' };
+        function normalizeReceiptTime(raw) {
+            const m = String(raw || '').trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+            if(!m) return '';
+            const h = parseInt(m[1], 10), min = parseInt(m[2], 10), s = m[3] === undefined ? null : parseInt(m[3], 10);
+            if(h > 23 || min > 59 || (s !== null && s > 59)) return '';
+            const pad = n => String(n).padStart(2, '0');
+            return pad(h) + ':' + pad(min) + (s === null ? '' : ':' + pad(s));
+        }
+        function parseMoneyBR(raw) {
+            if(raw === null || raw === undefined) return NaN;
+            let v = String(raw).trim().replace(/R\$\s*/gi, '').replace(/\s/g, '');
+            if(!v) return NaN;
+            if(v.includes(',') && v.includes('.')) v = v.replace(/\./g, '').replace(',', '.');
+            else if(v.includes(',')) v = v.replace(',', '.');
+            return parseFloat(v);
+        }
+        function parseReceiptDateBR(raw) {
+            const v = String(raw || '').trim();
+            let m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if(m) return v;
+            m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+            if(!m) return '';
+            const d = parseInt(m[1], 10), mo = parseInt(m[2], 10);
+            let y = parseInt(m[3], 10); if(y < 100) y += 2000;
+            if(d < 1 || d > 31 || mo < 1 || mo > 12) return '';
+            const pad = n => String(n).padStart(2, '0');
+            return y + '-' + pad(mo) + '-' + pad(d);
+        }
+        function parseQtyBR(v) { if(v === null || v === undefined) return NaN; return parseFloat(String(v).trim().replace(',', '.')); }
+        function fmtQtyPantry(n) { const r = Math.round(n * 1000) / 1000; return String(r).replace('.', ','); }
+        function barcodeDigits(raw) { return String(raw || '').replace(/\D/g, ''); }
+        function normalizeNameKey(value) {
+            return String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+        }
+        function splitDelimited(line, sep) {
+            const out = []; let cur = '', inQuotes = false;
+            for(let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if(inQuotes) {
+                    if(ch === '"') { if(line[i+1] === '"') { cur += '"'; i++; } else inQuotes = false; }
+                    else cur += ch;
+                } else if(ch === '"') inQuotes = true;
+                else if(ch === sep) { out.push(cur.trim()); cur = ''; }
+                else cur += ch;
+            }
+            out.push(cur.trim());
+            return out;
+        }
+        const RECEIPT_HEADER_KEYS = {
+            estabelecimento:'establishment', loja:'establishment', mercado:'establishment', emitente:'establishment', establishment:'establishment',
+            data:'date', date:'date', hora:'time', horario:'time', time:'time',
+            total:'total', valor:'total', valortotal:'total', valordacompra:'total',
+            desconto:'discount', abatimento:'discount', discount:'discount',
+            chave:'accessKey', chavedeacesso:'accessKey', chaveacesso:'accessKey', accesskey:'accessKey',
+            observacoes:'notes', observacao:'notes', obs:'notes', notes:'notes',
+            pagamento:'method', formadepagamento:'method', method:'method',
+            banco:'bank', instituicao:'bank', bank:'bank',
+            categoriafinanceira:'finCategory', corfinanceira:'finCategory'
+        };
+        function normalizeHeaderKey(raw) { return String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, ''); }
+        function parseReceiptPasteItem(parts, lineNo, errors, warnings) {
+            const isInt = v => /^\d+$/.test(String(v || '').trim());
+            const isCents = v => /^\d{2}$/.test(String(v || '').trim());
+            if(parts.length > 5) {
+                for(let i = 3; i + 1 < parts.length; i++) {
+                    if(isInt(parts[i]) && isCents(parts[i+1]) && (i + 2 === parts.length || !isInt(parts[i+2]))) {
+                        parts = parts.slice(0, i).concat([parts[i] + ',' + parts[i+1]], parts.slice(i + 2));
+                        break;
+                    }
+                }
+            } else if(parts.length === 5 && isInt(parts[3]) && isCents(parts[4]) && (parts[1] === '' || /^\d{8,14}$/.test(parts[1].replace(/\D/g, '')))) {
+                parts = parts.slice(0, 3).concat([parts[3] + ',' + parts[4]]);
+            } else if(parts.length === 4 && isInt(parts[2]) && isCents(parts[3]) && !/^\d{8,14}$/.test(parts[1].replace(/\D/g, '')) && parts[1] !== '') {
+                parts = [parts[0], parts[1], parts[2] + ',' + parts[3]];
+            }
+            let name = '', barcode = '', qtyRaw = '', priceRaw = '', cat = '', unit = '';
+            const secondIsBarcode = parts[1] === '' || /^\d{8,14}$/.test(String(parts[1] || '').replace(/\D/g, ''));
+            if(parts.length >= 4 && secondIsBarcode) [name, barcode, qtyRaw, priceRaw, cat = '', unit = ''] = parts;
+            else if(parts.length === 3 && /^\d{8,14}$/.test(String(parts[1] || '').replace(/\D/g, ''))) [name, barcode, qtyRaw] = parts;
+            else if(parts.length >= 3) [name, qtyRaw, priceRaw, cat = '', unit = ''] = parts;
+            else if(parts.length === 2) [name, qtyRaw] = parts;
+            else { errors.push({ line:lineNo, msg:'linha sem separador reconhecido (esperado nome;código;qtd;preço;categoria)' }); return null; }
+            name = String(name || '').trim();
+            if(!name) { errors.push({ line:lineNo, msg:'item sem nome' }); return null; }
+            const qty = qtyRaw === '' || qtyRaw === undefined ? 1 : parseQtyBR(qtyRaw);
+            if(isNaN(qty) || qty <= 0) { errors.push({ line:lineNo, msg:'quantidade inválida em "' + name + '": "' + qtyRaw + '"' }); return null; }
+            let price = 0;
+            if(priceRaw !== '' && priceRaw !== undefined) {
+                price = parseMoneyBR(priceRaw);
+                if(isNaN(price) || price < 0) { errors.push({ line:lineNo, msg:'preço inválido em "' + name + '": "' + priceRaw + '"' }); return null; }
+            }
+            barcode = barcodeDigits(barcode);
+            if(barcode && ![8,12,13,14].includes(barcode.length)) warnings.push({ line:lineNo, msg:'código de "' + name + '" tem ' + barcode.length + ' dígitos (pode ser código interno da loja; mantido)' });
+            cat = String(cat || '').trim(); unit = String(unit || '').trim().toLowerCase();
+            if(unit && !UNIT_ALIASES_PANTRY[unit] && !['un','kg','g','L','ml','pct','cx'].includes(unit)) { warnings.push({ line:lineNo, msg:'unidade "' + unit + '" de "' + name + '" não reconhecida; usando "un"' }); unit = 'un'; }
+            return { name, barcode, qty, price:Math.round(price * 100) / 100, cat, unit:UNIT_ALIASES_PANTRY[unit] || unit || 'un' };
+        }
+        function extractDiscountFromNotes(notes) {
+            const m = String(notes || '').match(/desconto[^0-9R$]*R?\$?\s*(\d{1,3}(?:\.\d{3})*,\d{2}|\d+[.,]\d{2}|\d+)/i);
+            if(!m) return NaN;
+            const v = parseMoneyBR(m[1]);
+            return isNaN(v) ? NaN : Math.round(v * 100) / 100;
+        }
+        function parseReceiptPasteBlock(text) {
+            const header = {}; const items = []; const errors = []; const warnings = [];
+            const raw = String(text || '').trim();
+            if(!raw) return { header, items, errors:[{ line:0, msg:'nada colado ainda' }], warnings };
+            if(raw.startsWith('{')) {
+                try {
+                    const j = JSON.parse(raw);
+                    const hj = j.cabecalho || j.header || j;
+                    if(hj.estabelecimento || hj.establishment) header.establishment = String(hj.estabelecimento || hj.establishment);
+                    const dj = parseReceiptDateBR(hj.data || hj.date || ''); if(dj) header.date = dj;
+                    const tj = normalizeReceiptTime(hj.hora || hj.horario || hj.time || ''); if(tj) header.time = tj;
+                    const vj = parseMoneyBR(hj.total ?? hj.valor ?? ''); if(!isNaN(vj)) header.total = vj;
+                    const descj = parseMoneyBR(hj.desconto ?? hj.discount ?? ''); if(!isNaN(descj)) header.discount = descj;
+                    const kj = String(hj.chave || hj.accessKey || '').replace(/\D/g, ''); if(kj) header.accessKey = kj;
+                    if(hj.observacoes || hj.notes) header.notes = String(hj.observacoes || hj.notes);
+                    if(hj.pagamento || hj.method) header.method = String(hj.pagamento || hj.method);
+                    if(hj.banco || hj.bank) header.bank = String(hj.banco || hj.bank);
+                    (j.itens || j.items || []).forEach((it, idx) => {
+                        const parsed = parseReceiptPasteItem([it.nome || it.name || '', it.codigo || it.barcode || '', String(it.quantidade ?? it.qty ?? 1), String(it.preco ?? it.price ?? ''), it.categoria || it.cat || '', it.unidade || it.unit || ''], idx + 1, errors, warnings);
+                        if(parsed) items.push(parsed);
+                    });
+                    if(header.discount === undefined) { const d = extractDiscountFromNotes(header.notes); if(!isNaN(d)) header.discount = d; }
+                    return { header, items, errors, warnings };
+                } catch(e) { warnings.push({ line:0, msg:'parecia JSON mas não consegui ler; tentando como texto' }); }
+            }
+            raw.split(/\r?\n/).forEach((lineRaw, idx) => {
+                const lineNo = idx + 1;
+                const line = lineRaw.trim();
+                if(!line || line.startsWith('#') || line.startsWith('//')) return;
+                if(/^(itens?|produtos?)\s*:?$/i.test(line)) return;
+                const hm = line.match(/^([^=;:]{2,30})\s*[=:]\s*(.*)$/);
+                if(hm && RECEIPT_HEADER_KEYS[normalizeHeaderKey(hm[1])]) {
+                    const field = RECEIPT_HEADER_KEYS[normalizeHeaderKey(hm[1])];
+                    const value = hm[2].trim();
+                    if(field === 'date') { const d = parseReceiptDateBR(value); if(d) header.date = d; else errors.push({ line:lineNo, msg:'data não reconhecida: "' + value + '" (use DD/MM/AAAA)' }); }
+                    else if(field === 'time') { const t = normalizeReceiptTime(value); if(t) header.time = t; else errors.push({ line:lineNo, msg:'horário não reconhecido: "' + value + '" (use HH:MM:SS)' }); }
+                    else if(field === 'total' || field === 'discount') { const v = parseMoneyBR(value); if(!isNaN(v)) header[field] = Math.round(v * 100) / 100; else errors.push({ line:lineNo, msg:(field === 'total' ? 'total' : 'desconto') + ' não reconhecido: "' + value + '"' }); }
+                    else if(field === 'accessKey') { header.accessKey = value.replace(/\D/g, ''); if(header.accessKey.length !== 44) warnings.push({ line:lineNo, msg:'chave com ' + header.accessKey.length + ' dígitos (o esperado é 44)' }); }
+                    else header[field] = value;
+                    return;
+                }
+                if(hm && !line.includes(';') && !line.includes('\t')) { warnings.push({ line:lineNo, msg:'campo de cabeçalho desconhecido ignorado: "' + hm[1].trim() + '"' }); return; }
+                const sep = line.includes(';') ? ';' : (line.includes('\t') ? '\t' : ',');
+                const parts = splitDelimited(line, sep);
+                if(/^(nome|item|produto)$/i.test(parts[0] || '') && /c[oó]d/i.test(parts[1] || '')) return;
+                const parsed = parseReceiptPasteItem(parts, lineNo, errors, warnings);
+                if(parsed) items.push(parsed);
+            });
+            if(header.discount === undefined) { const d = extractDiscountFromNotes(header.notes); if(!isNaN(d)) header.discount = d; }
+            return { header, items, errors, warnings };
+        }
+        function receiptItemsSum(items) { return Math.round((items || []).reduce((s, i) => s + (parseFloat(i.qty) || 0) * (parseFloat(i.price) || 0), 0) * 100) / 100; }
+        function pantryStatusLabel(note) {
+            if(!note || !note.pantryStatus) return '';
+            if(note.pantryStatus === 'enviado') return '🧺 Enviado à despensa';
+            if(note.pantryStatus === 'pendente') return '⏳ Pendente p/ despensa';
+            if(note.pantryStatus === 'financas') return '💰 Só Finanças';
+            return '';
+        }
+        function pantryStatusBadge(note) {
+            const label = pantryStatusLabel(note);
+            if(!label) return '';
+            const cls = note.pantryStatus === 'enviado' ? 'bg-teal-50 text-teal-700 border-teal-200' : (note.pantryStatus === 'pendente' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-gray-50 text-gray-500 border-gray-200');
+            return '<span class="inline-block text-[9px] font-black uppercase border rounded-full px-2 py-0.5 ' + cls + '">' + esc(label) + '</span>';
+        }
+        // --- Duplicidade (chave; sem chave: estabelecimento+data+total) ---
+        function findFinanceDuplicate(h) {
+            const key = accessKeyDigits(h.accessKey || '');
+            if(key) return (db.notes || []).find(n => accessKeyDigits(n.key) === key) || null;
+            return (db.notes || []).find(n => normalizeNameKey(n.store) === normalizeNameKey(h.establishment) && n.date === h.date && Math.abs((parseFloat(n.val) || 0) - (parseFloat(h.total) || 0)) < 0.005) || null;
+        }
+        function findPantryDuplicate(appData, h) {
+            const receipts = (appData && appData.receipts) || [];
+            const key = accessKeyDigits(h.accessKey || '');
+            if(key) return receipts.find(r => accessKeyDigits(r.accessKey) === key) || null;
+            return receipts.find(r => normalizeNameKey(r.establishment) === normalizeNameKey(h.establishment) && r.date === h.date && Math.abs((parseFloat(r.total) || 0) - (parseFloat(h.total) || 0)) < 0.005) || null;
+        }
+        // --- Aplicar cupom na despensa (mesma regra do Estoque) ---
+        function inferPantryUnit(name) {
+            const n = ' ' + String(name || '').toLowerCase() + ' ';
+            if(/leite|suco|óleo|oleo|vinagre|água|agua|refrigerante|cerveja/.test(n)) return 'L';
+            if(/arroz|feijão|feijao|açúcar|acucar|farinha|castanha|café|cafe|macarrão|macarrao|batata|cebola|carne|frango/.test(n)) return 'kg';
+            if(/papel higiênico|papel higienico|fralda|lenço|lenco/.test(n)) return 'pct';
+            return 'un';
+        }
+        function inferPantryCategory(appData, name) {
+            const n = String(name || '').toLowerCase();
+            const cats = appData.categories || [];
+            const has = catName => cats.some(c => String(c.name).toLowerCase() === catName.toLowerCase());
+            if(/detergente|sabão|sabao|desinfetante|amaciante|água sanitária|agua sanitaria|esponja|papel higiênico|papel higienico|shampoo|sabonete|pasta de dente/.test(n) && has('Limpeza')) return cats.find(c => String(c.name).toLowerCase() === 'limpeza').name;
+            if(has('Alimentos')) return cats.find(c => String(c.name).toLowerCase() === 'alimentos').name;
+            return cats.length ? cats[0].name : '';
+        }
+        function ensurePantryCategory(appData, name) {
+            const n = String(name || '').trim(); if(!n) return '';
+            const found = (appData.categories || []).find(c => String(c.name).toLowerCase() === n.toLowerCase());
+            if(found) return found.name;
+            appData.categories.push({ name:n, subcats:[] });
+            return n;
+        }
+        function applyReceiptToHouseData(rawData, payload, userName) {
+            const appData = (rawData && typeof rawData === 'object' && !Array.isArray(rawData)) ? rawData : {};
+            if(!Array.isArray(appData.items)) appData.items = [];
+            if(!Array.isArray(appData.categories)) appData.categories = [{ name:'Alimentos', subcats:['Despensa'] }, { name:'Limpeza', subcats:[] }];
+            appData.categories.forEach(c => { if(!Array.isArray(c.subcats)) c.subcats = []; });
+            if(!Array.isArray(appData.tags)) appData.tags = [];
+            if(!Array.isArray(appData.compendium)) appData.compendium = [];
+            if(!Array.isArray(appData.logs)) appData.logs = [];
+            if(!Array.isArray(appData.receipts)) appData.receipts = [];
+            if(!Array.isArray(appData.movements)) appData.movements = [];
+            if(!appData.settings || typeof appData.settings !== 'object') appData.settings = {};
+            const receiptId = payload.receiptId || (Date.now().toString() + Math.random().toString(36).slice(2, 7));
+            const selected = (payload.items || []).filter(i => i && i.name);
+            let created = 0, summed = 0;
+            const receiptItems = selected.map(i => {
+                const barcode = barcodeDigits(i.barcode || '');
+                // Associação: código de barras primeiro (soma no dono, preserva o nome dele);
+                // depois nome normalizado (sem código aprende o código; código diferente = variante).
+                let existing = barcode ? appData.items.find(x => barcodeDigits(x.barcode) === barcode) : null;
+                if(!existing) {
+                    const byName = appData.items.filter(x => normalizeNameKey(x.name) === normalizeNameKey(i.name));
+                    existing = byName.find(x => !barcode || !barcodeDigits(x.barcode)) || null;
+                }
+                let item;
+                if(existing) {
+                    item = existing; summed++;
+                    const cur = parseQtyBR(existing.qty);
+                    const oldQty = cur;
+                    existing.qty = isNaN(cur) ? fmtQtyPantry(i.qty) : fmtQtyPantry(cur + i.qty);
+                    if(barcode && !barcodeDigits(existing.barcode)) existing.barcode = barcode;
+                    if(i.cat && !existing.cat) existing.cat = ensurePantryCategory(appData, i.cat);
+                    if(payload.establishment) existing.establishment = payload.establishment;
+                    if(i.price) existing.price = i.price;
+                    existing.lastUpdate = new Date().toISOString();
+                    const mvType = isNaN(oldQty) ? 'ajuste' : 'entrada';
+                    appData.movements.unshift({ id:Date.now().toString() + Math.random().toString(36).slice(2, 7), date:new Date().toISOString(), type:mvType, itemId:item.id || '', itemName:item.name || '', qty:Math.round(i.qty * 1000) / 1000, source:'cupom', receiptId, user:userName || '' });
+                } else {
+                    created++;
+                    let alertRed = parseFloat(appData.settings.defaultAlertRed); if(isNaN(alertRed)) alertRed = 1;
+                    let alertOrange = parseFloat(appData.settings.defaultAlertOrange); if(isNaN(alertOrange)) alertOrange = 3;
+                    item = { id:Date.now().toString() + Math.random().toString(36).slice(2, 7), name:i.name, qty:fmtQtyPantry(i.qty), alertRed, alertOrange, unit:i.unit || inferPantryUnit(i.name), cat:i.cat ? ensurePantryCategory(appData, i.cat) : inferPantryCategory(appData, i.name), subcat:'', tags:[], expiry:'', establishment:payload.establishment || '', price:i.price || 0, barcode:barcode || '', lastUpdate:new Date().toISOString() };
+                    appData.items.push(item);
+                    appData.movements.unshift({ id:Date.now().toString() + Math.random().toString(36).slice(2, 7), date:new Date().toISOString(), type:'entrada', itemId:item.id, itemName:item.name, qty:Math.round(i.qty * 1000) / 1000, source:'cupom', receiptId, user:userName || '' });
+                    if(!appData.compendium.includes(item.name)) appData.compendium.push(item.name);
+                }
+                return { itemId:item.id || '', name:i.name, barcode:barcode || '', qty:i.qty, unit:i.unit || 'un', price:i.price || 0, cat:i.cat || '' };
+            });
+            const receipt = { id:receiptId, establishment:payload.establishment || '', date:payload.date || '', time:payload.time || '', total:Math.round((parseFloat(payload.total) || 0) * 100) / 100, accessKey:accessKeyDigits(payload.accessKey || ''), photo:'', notes:payload.notes || '', items:receiptItems, appliedToStock:true, source:'soberania', financeNoteId:payload.financeNoteId || null, discount:Math.round((parseFloat(payload.discount) || 0) * 100) / 100 };
+            appData.receipts.unshift(receipt);
+            appData.logs.unshift({ date:new Date().toLocaleString('pt-BR'), user:userName || '', action:'Novo Cupom', details:(payload.establishment || '') + ' — ' + money(receipt.total) + ' (' + receiptItems.length + ' item(ns)) lançado no estoque via Finanças' });
+            if(appData.logs.length > 100) appData.logs.length = 100;
+            return { data:appData, receiptId, created, summed };
+        }
+        async function fetchHouseStateRow() {
+            if(!Sync.houseId) await Sync.loadMembership();
+            if(!Sync.houseId) throw new Error('Conta sem casa vinculada.');
+            const rows = await Sync.api('/rest/v1/house_state?select=house_id,data,updated_at,updated_by&house_id=eq.' + encodeURIComponent(Sync.houseId));
+            if(!rows || !rows.length) return { house_id:Sync.houseId, data:{}, updated_at:null, updated_by:null, missing:true };
+            return rows[0];
+        }
+        // Envia à despensa relendo antes de gravar; PATCH condicional em updated_at:
+        // se mudou durante, reaplica sobre o mais novo (até 3 tentativas).
+        async function sendReceiptToPantry(payload, opts) {
+            opts = opts || {};
+            let lastErr = null;
+            for(let attempt = 0; attempt < 3; attempt++) {
+                const row = await fetchHouseStateRow();
+                const current = JSON.parse(JSON.stringify(row.data || {}));
+                const dup = findPantryDuplicate(current, payload);
+                if(dup && !opts.confirmedDuplicate) { const e = new Error('Cupom já existe na despensa: ' + (dup.establishment || '') + (dup.date ? ' em ' + formatDate(dup.date) : '') + ' (' + money(dup.total) + ').'); e.code = 'PANTRY_DUPLICATE'; e.duplicate = dup; throw e; }
+                const applied = applyReceiptToHouseData(current, payload, currentUser || Sync.displayName || '');
+                const ts = new Date().toISOString();
+                const body = { data:{ ...applied.data, lastUpdated:ts }, updated_at:ts, updated_by:Sync.session && Sync.session.user ? Sync.session.user.id : null };
+                try {
+                    let rows;
+                    if(row.missing) {
+                        rows = await Sync.api('/rest/v1/house_state', { method:'POST', headers:{ 'Prefer':'return=representation' }, body:JSON.stringify({ house_id:Sync.houseId, ...body }) });
+                    } else {
+                        const filter = '/rest/v1/house_state?house_id=eq.' + encodeURIComponent(Sync.houseId) + (row.updated_at ? '&updated_at=eq.' + encodeURIComponent(row.updated_at) : '');
+                        rows = await Sync.api(filter, { method:'PATCH', headers:{ 'Prefer':'return=representation' }, body:JSON.stringify(body) });
+                        if(!rows || !rows.length) continue; // mudou durante: relê e reaplica
+                    }
+                    return { receiptId:applied.receiptId, created:applied.created, summed:applied.summed, updatedAt:(rows && rows[0] && rows[0].updated_at) || ts };
+                } catch(e) {
+                    if(row.missing && (e.status === 409 || /duplicate|conflict/i.test(e.message || ''))) { lastErr = e; continue; }
+                    throw e;
+                }
+            }
+            throw lastErr || new Error('A despensa mudou várias vezes durante o envio. Tente de novo.');
+        }
+        // --- Fila pendente offline (persistida) ---
+        function loadPantryQueue() { try { const q = JSON.parse(localStorage.getItem('sf_pantry_queue') || '[]'); return Array.isArray(q) ? q : []; } catch(e) { return []; } }
+        function savePantryQueue(q) { try { localStorage.setItem('sf_pantry_queue', JSON.stringify(q)); } catch(e) {} renderPantryQueueInfo(); }
+        function enqueuePantry(payload, noteId, confirmedDuplicate) {
+            const q = loadPantryQueue();
+            const entry = { id:Date.now().toString() + Math.random().toString(36).slice(2, 7), payload, noteId:noteId || null, confirmedDuplicate:!!confirmedDuplicate, createdAt:new Date().toISOString() };
+            q.push(entry); savePantryQueue(q);
+            return entry;
+        }
+        function renderPantryQueueInfo() {
+            const el = document.getElementById('pantryQueueInfo'); if(!el) return;
+            const n = loadPantryQueue().length;
+            el.classList.toggle('hidden', !n);
+            if(n) el.textContent = '⏳ ' + n + ' cupom(ns) aguardando envio à despensa — envio automático quando a internet voltar.';
+        }
+        let pantryQueueBusy = false;
+        async function processPantryQueue() {
+            if(pantryQueueBusy || !Sync.session || !navigator.onLine) return;
+            let q = loadPantryQueue();
+            if(!q.length) { renderPantryQueueInfo(); return; }
+            pantryQueueBusy = true;
+            try {
+                for(const entry of [...q]) {
+                    try {
+                        const res = await sendReceiptToPantry(entry.payload, { confirmedDuplicate:entry.confirmedDuplicate });
+                        q = q.filter(x => x.id !== entry.id); savePantryQueue(q);
+                        if(entry.noteId) {
+                            const note = (db.notes || []).find(n => String(n.id) === String(entry.noteId));
+                            if(note) { note.pantryStatus = 'enviado'; note.pantryReceiptId = res.receiptId; save(); renderHome(); renderReports(); if(document.getElementById('mod-manage-notes').classList.contains('active')) renderManageNotes(); }
+                        }
+                        toast('Cupom pendente enviado à despensa: ' + (entry.payload.establishment || '') + '.', 'success');
+                    } catch(e) {
+                        if(e && e.code === 'PANTRY_DUPLICATE') toast('Cupom pendente já existe na despensa e não foi relançado: ' + e.message + ' Ele continua na fila para você decidir.', 'warning', '', null, 9000);
+                        break; // sem rede/erro: tenta de novo quando voltar
+                    }
+                }
+            } finally { pantryQueueBusy = false; renderPantryQueueInfo(); }
+        }
+        // --- Prévia do colar cupom ---
+        let pastePreview = null;
+        function lastReceiptDestination() {
+            try { const d = localStorage.getItem('sf_receipt_destination'); if(['financas','despensa','ambos'].includes(d)) return d; } catch(e) {}
+            return 'ambos';
+        }
+        function openPasteReceipt() {
+            pastePreview = null;
+            document.getElementById('pastePreview').innerHTML = '';
+            document.getElementById('pasteMsg').textContent = '';
+            renderPantryQueueInfo();
+            openModal('mod-paste-receipt');
+            setTimeout(() => document.getElementById('pasteReceiptText').focus(), 50);
+        }
+        async function pasteReceiptFromClipboard() {
+            const ta = document.getElementById('pasteReceiptText');
+            try {
+                if(!navigator.clipboard || !navigator.clipboard.readText) throw new Error('clipboard indisponível');
+                const text = await navigator.clipboard.readText();
+                if(!text || !text.trim()) { toast('A área de transferência está vazia. Copie o bloco no script e tente de novo.', 'warning'); return; }
+                ta.value = text;
+                analyzePasteReceipt();
+            } catch(e) {
+                ta.focus();
+                toast('Não consegui ler a área de transferência aqui. Toque e segure na caixa e escolha Colar, depois "Conferir prévia".', 'warning');
+            }
+        }
+        function analyzePasteReceipt() {
+            const text = document.getElementById('pasteReceiptText').value;
+            const result = parseReceiptPasteBlock(text);
+            const h = result.header;
+            const items = result.items.map(i => ({ ...i, send:true }));
+            if(h.total === undefined && items.length) h.total = Math.round((receiptItemsSum(items) - (h.discount || 0)) * 100) / 100;
+            pastePreview = { header:h, items, errors:result.errors, warnings:result.warnings, dupFinance:findFinanceDuplicate(h), dupPantry:null, pantryChecked:false };
+            renderPastePreview();
+            checkPastePantryDuplicate();
+            return pastePreview;
+        }
+        async function checkPastePantryDuplicate() {
+            if(!pastePreview || !Sync.session || !navigator.onLine) return;
+            try {
+                const row = await fetchHouseStateRow();
+                if(!pastePreview) return;
+                pastePreview.dupPantry = findPantryDuplicate(row.data || {}, pastePreview.header);
+                pastePreview.pantryChecked = true;
+                renderPastePreviewDup();
+            } catch(e) { /* prévia continua; duplicidade é reconferida ao salvar/enviar */ }
+        }
+        function pasteDestination() {
+            const el = document.querySelector('input[name="paste-destination"]:checked');
+            return el ? el.value : lastReceiptDestination();
+        }
+        function renderPastePreviewDup() {
+            const box = document.getElementById('pasteDupBox'); if(!box || !pastePreview) return;
+            const msgs = [];
+            if(pastePreview.dupFinance) msgs.push('⚠️ Já existe nota nas Finanças com ' + (pastePreview.header.accessKey ? 'esta chave' : 'este estabelecimento+data+total') + ': ' + (pastePreview.dupFinance.store || '') + ' em ' + formatDate(pastePreview.dupFinance.date) + ' (' + money(pastePreview.dupFinance.val) + ').');
+            if(pastePreview.dupPantry) msgs.push('⚠️ Já existe cupom na Despensa com ' + (pastePreview.header.accessKey ? 'esta chave' : 'este estabelecimento+data+total') + ': ' + (pastePreview.dupPantry.establishment || '') + ' em ' + formatDate(pastePreview.dupPantry.date) + ' (' + money(pastePreview.dupPantry.total) + ').');
+            if(!msgs.length) { box.innerHTML = ''; box.classList.add('hidden'); return; }
+            box.classList.remove('hidden');
+            box.innerHTML = msgs.map(m => '<p>' + esc(m) + '</p>').join('')
+                + '<label class="flex items-center gap-2 mt-2 font-black cursor-pointer"><input type="checkbox" id="pasteConfirmDup" class="w-5 h-5 accent-amber-600"> Confirmo lançar mesmo assim (duplicando)</label>';
+        }
+        function updatePasteReconciliation() {
+            if(!pastePreview) return;
+            const total = parseMoneyBR(document.getElementById('pasteTotal').value);
+            const discount = parseMoneyBR(document.getElementById('pasteDiscount').value) || 0;
+            const sumAll = receiptItemsSum(pastePreview.items);
+            const sumSel = receiptItemsSum(pastePreview.items.filter(i => i.send));
+            const diff = Math.round((sumAll - discount - (isNaN(total) ? 0 : total)) * 100) / 100;
+            const el = document.getElementById('pasteReconciliation');
+            if(el) el.innerHTML = 'Soma dos itens: <b>' + esc(money(sumAll)) + '</b>'
+                + (discount ? ' − desconto <b>' + esc(money(discount)) + '</b>' : '')
+                + ' × total <b>' + esc(money(isNaN(total) ? 0 : total)) + '</b>'
+                + (Math.abs(diff) < 0.005 ? ' · <span class="text-emerald-700">confere ✓</span>' : ' · <span class="text-amber-700">diferença de ' + esc(money(diff)) + (diff > 0 ? ' (pode ser desconto não informado)' : ' (total maior que os itens)') + '</span>')
+                + '<br>Itens marcados p/ despensa somam ' + esc(money(sumSel)) + '.';
+            const dest = pasteDestination();
+            const hint = document.getElementById('pasteDestHint');
+            if(hint) hint.textContent = dest === 'despensa'
+                ? 'Só Despensa: NÃO lança despesa nas Finanças — só entra o cupom e os itens marcados na despensa.'
+                : (dest === 'financas' ? 'Só Finanças: lança a nota com a foto dos itens (snapshot), sem mexer na despensa.' : 'Ambos: lança a nota nas Finanças e o cupom + itens marcados na Despensa.');
+        }
+        function renderPastePreview() {
+            const box = document.getElementById('pastePreview');
+            if(!pastePreview) { box.innerHTML = ''; return; }
+            const h = pastePreview.header, items = pastePreview.items;
+            const keyInfo = h.accessKey ? parseAccessKey(h.accessKey) : null;
+            const dest = lastReceiptDestination();
+            const methods = ['Cartão de Crédito','Cartão de Débito','Pix','Dinheiro','Boleto'];
+            const finCats = '<option value="">Sem Cor</option>' + (db.colorLegends || []).map(c => '<option value="' + esc(c.color) + '">' + esc(c.label) + '</option>').join('');
+            box.innerHTML =
+                (pastePreview.errors.length ? '<div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl p-3 text-xs font-bold mb-3">' + pastePreview.errors.map(e => '⚠️ Linha ' + e.line + ': ' + esc(e.msg)).join('<br>') + '</div>' : '')
+                + (pastePreview.warnings.length ? '<div class="bg-gray-50 border border-gray-200 text-gray-600 rounded-2xl p-3 text-xs font-bold mb-3">' + pastePreview.warnings.map(w => 'Linha ' + w.line + ': ' + esc(w.msg)).join('<br>') + '</div>' : '')
+                + '<div class="space-y-3 text-left">'
+                + '<div><label for="pasteStore" class="field-label">Estabelecimento</label><input id="pasteStore" type="text" value="' + esc(h.establishment || '') + '" class="w-full p-3 border rounded-xl text-sm font-bold"></div>'
+                + '<div class="grid grid-cols-2 gap-2"><div><label for="pasteDate" class="field-label">Data</label><input id="pasteDate" type="date" value="' + esc(h.date || '') + '" class="w-full p-3 border rounded-xl text-sm"></div>'
+                + '<div><label for="pasteTime" class="field-label">Hora (com segundos)</label><input id="pasteTime" type="text" inputmode="numeric" placeholder="HH:MM:SS" value="' + esc(h.time || '') + '" class="w-full p-3 border rounded-xl text-sm"></div></div>'
+                + '<div class="grid grid-cols-2 gap-2"><div><label for="pasteTotal" class="field-label">Total R$</label><input id="pasteTotal" type="text" inputmode="decimal" value="' + esc(h.total !== undefined ? String(h.total).replace('.', ',') : '') + '" oninput="updatePasteReconciliation()" class="w-full p-3 border rounded-xl text-lg font-black text-emerald-600"></div>'
+                + '<div><label for="pasteDiscount" class="field-label">Desconto R$</label><input id="pasteDiscount" type="text" inputmode="decimal" value="' + esc(h.discount ? String(h.discount).replace('.', ',') : '') + '" oninput="updatePasteReconciliation()" class="w-full p-3 border rounded-xl text-sm font-bold"></div></div>'
+                + '<div><label for="pasteKey" class="field-label">Chave de acesso (44 dígitos)</label><input id="pasteKey" type="text" inputmode="numeric" value="' + esc(h.accessKey || '') + '" class="w-full p-3 border rounded-xl text-[10px] font-mono tracking-widest">'
+                + '<p class="text-[10px] font-bold mt-1 ' + (keyInfo ? (keyInfo.valid ? 'text-emerald-600' : 'text-red-500') : 'opacity-60') + '">' + esc(keyInfo ? (keyInfo.valid ? 'Chave válida: ' + keyInfo.modelName + ' de ' + keyInfo.uf + ' · ' + String(keyInfo.month).padStart(2, '0') + '/' + keyInfo.year + ' · nº ' + keyInfo.number + '.' : keyInfo.error) : 'Sem chave: a duplicidade é conferida por estabelecimento+data+total.') + '</p></div>'
+                + (h.notes ? '<p class="text-[11px] font-bold opacity-60">Observações: ' + esc(h.notes) + '</p>' : '')
+                + '<p id="pasteReconciliation" class="text-xs font-bold bg-gray-50 border border-gray-100 rounded-2xl p-3"></p>'
+                + '<details class="bg-gray-50 border border-gray-100 rounded-2xl p-3"><summary class="text-xs font-black uppercase cursor-pointer">Ver itens desta nota (' + items.length + ')</summary>'
+                + '<p class="text-[10px] font-bold opacity-60 mt-1">Desmarque o que NÃO vai para a despensa. A categoria de cada item é da despensa (separada da categoria financeira).</p>'
+                + '<div class="space-y-2 mt-2">' + (items.length ? items.map((i, idx) =>
+                    '<label class="flex items-center gap-2 bg-white border border-gray-100 rounded-xl p-2 cursor-pointer"><input type="checkbox" class="w-5 h-5 accent-emerald-600 shrink-0" ' + (i.send ? 'checked' : '') + ' onchange="togglePasteItem(' + idx + ', this.checked)">'
+                    + '<span class="flex-1 min-w-0"><span class="block text-xs font-black truncate">' + esc(i.name) + '</span><span class="block text-[10px] font-bold opacity-50">' + esc(fmtQtyPantry(i.qty) + ' ' + i.unit + ' × ' + money(i.price) + (i.barcode ? ' · cód. ' + i.barcode : '') + (i.cat ? ' · ' + i.cat : '')) + '</span></span>'
+                    + '<span class="text-xs font-black text-emerald-600">' + esc(money(i.qty * i.price)) + '</span></label>').join('')
+                    : '<p class="text-xs font-bold opacity-60">Nenhum item no bloco.</p>') + '</div></details>'
+                + '<fieldset class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3"><legend class="text-[10px] font-black uppercase px-1">Destino</legend>'
+                + ['ambos|Ambos (Finanças + Despensa)','financas|Só Finanças','despensa|Só Despensa'].map(o => { const v = o.split('|')[0], label = o.split('|')[1]; return '<label class="flex items-center gap-2 py-1.5 font-black text-sm cursor-pointer"><input type="radio" name="paste-destination" value="' + v + '" ' + (dest === v ? 'checked' : '') + ' onchange="updatePasteReconciliation()" class="w-5 h-5 accent-emerald-600"> ' + esc(label) + '</label>'; }).join('')
+                + '<p id="pasteDestHint" class="text-[11px] font-bold text-emerald-800 mt-1"></p></fieldset>'
+                + '<div id="pasteDupBox" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-3 text-xs font-bold"></div>'
+                + '<div class="grid grid-cols-2 gap-2"><div><label for="pasteMethod" class="field-label">Pagamento</label><select id="pasteMethod" class="w-full p-3 border rounded-xl text-sm font-bold">' + methods.map(m => '<option value="' + esc(m) + '"' + (h.method === m ? ' selected' : '') + '>' + esc(m) + '</option>').join('') + '</select></div>'
+                + '<div><label for="pasteBank" class="field-label">Banco</label><input id="pasteBank" type="text" value="' + esc(h.bank || '') + '" placeholder="Instituição Bancária" class="w-full p-3 border rounded-xl text-sm"></div></div>'
+                + '<div><label for="pasteFinCat" class="field-label">Categoria financeira (cor)</label><select id="pasteFinCat" class="w-full p-3 border rounded-xl text-sm font-bold bg-gray-50">' + finCats + '</select></div>'
+                + '<button type="button" id="btnSavePaste" onclick="savePastedReceipt()" class="w-full bg-emerald-500 text-white py-4 rounded-3xl font-black shadow-xl uppercase">Salvar cupom</button>'
+                + '</div>';
+            renderPastePreviewDup();
+            updatePasteReconciliation();
+        }
+        function togglePasteItem(idx, on) { if(pastePreview && pastePreview.items[idx]) pastePreview.items[idx].send = !!on; updatePasteReconciliation(); }
+        async function savePastedReceipt() {
+            if(!pastePreview) { toast('Cole o bloco e toque em "Conferir prévia" primeiro.', 'warning'); return; }
+            const h = {
+                establishment:document.getElementById('pasteStore').value.trim(),
+                date:document.getElementById('pasteDate').value,
+                time:normalizeReceiptTime(document.getElementById('pasteTime').value),
+                total:parseMoneyBR(document.getElementById('pasteTotal').value),
+                discount:parseMoneyBR(document.getElementById('pasteDiscount').value) || 0,
+                accessKey:accessKeyDigits(document.getElementById('pasteKey').value),
+                notes:pastePreview.header.notes || ''
+            };
+            if(!h.establishment || !h.date || isNaN(h.total)) { toast('Confira estabelecimento, data e total na prévia.', 'warning'); return; }
+            if(document.getElementById('pasteTime').value.trim() && !h.time) { toast('Horário inválido. Use HH:MM:SS, ex.: 13:31:35.', 'warning'); return; }
+            const dest = pasteDestination();
+            try { localStorage.setItem('sf_receipt_destination', dest); } catch(e) {}
+            const confirmedDup = !!(document.getElementById('pasteConfirmDup') && document.getElementById('pasteConfirmDup').checked);
+            // Duplicidade reconferida na hora de salvar (finanças local + despensa se for o destino).
+            const dupFin = dest !== 'despensa' ? findFinanceDuplicate(h) : null;
+            let dupPantry = null;
+            if(dest !== 'financas' && Sync.session && navigator.onLine) {
+                try { const row = await fetchHouseStateRow(); dupPantry = findPantryDuplicate(row.data || {}, h); } catch(e) { /* envio/fila reconfere */ }
+            }
+            if((dupFin || dupPantry) && !confirmedDup) {
+                pastePreview.dupFinance = dupFin; pastePreview.dupPantry = dupPantry; pastePreview.header = { ...pastePreview.header, ...h };
+                renderPastePreviewDup();
+                toast('Este cupom já existe. Confira o aviso na prévia e confirme explicitamente se quiser duplicar.', 'warning', '', null, 9000);
+                return;
+            }
+            const items = pastePreview.items.map(i => ({ name:i.name, barcode:i.barcode || '', qty:i.qty, unit:i.unit || 'un', price:i.price || 0, cat:i.cat || '', send:!!i.send }));
+            const selected = items.filter(i => i.send);
+            let note = null;
+            if(dest !== 'despensa') {
+                note = {
+                    id:Date.now(), date:h.date, time:h.time || '', store:h.establishment,
+                    val:Math.round(h.total * 100) / 100, discount:Math.round(h.discount * 100) / 100,
+                    key:h.accessKey, method:document.getElementById('pasteMethod').value,
+                    bank:document.getElementById('pasteBank').value.trim(),
+                    color:document.getElementById('pasteFinCat').value || '',
+                    photos:[], user:(db.profiles[currentUser] && db.profiles[currentUser].name) || currentUser || '',
+                    items, pantryStatus:dest === 'financas' ? 'financas' : 'pendente',
+                    destination:dest, notes:h.notes, source:'colar-cupom'
+                };
+                db.notes.push(note);
+                if(!save()) { db.notes = db.notes.filter(n => n !== note); return; }
+            }
+            const finish = msg => {
+                closeModal('mod-paste-receipt'); pastePreview = null;
+                document.getElementById('pasteReceiptText').value = '';
+                renderHome(); renderCalendar(); renderReports(); renderPantryQueueInfo();
+                if(document.getElementById('mod-manage-notes').classList.contains('active')) renderManageNotes();
+                toast(msg, 'success', '', null, 8000);
+            };
+            if(dest === 'financas') { finish('Nota salva só nas Finanças, com os itens guardados na nota.'); return; }
+            const payload = { establishment:h.establishment, date:h.date, time:h.time || '', total:Math.round(h.total * 100) / 100, discount:Math.round(h.discount * 100) / 100, accessKey:h.accessKey, notes:h.notes, items:selected, financeNoteId:note ? note.id : null };
+            if(!Sync.session || localMode || !navigator.onLine) {
+                enqueuePantry(payload, note ? note.id : null, confirmedDup);
+                finish(dest === 'despensa'
+                    ? 'Sem conexão/conta agora: cupom guardado na fila para a despensa (nenhuma despesa lançada nas Finanças). Envio automático quando voltar.'
+                    : 'Nota salva nas Finanças. Envio à despensa ficou pendente na fila — vai sozinho quando a internet voltar.');
+                return;
+            }
+            try {
+                const res = await sendReceiptToPantry(payload, { confirmedDuplicate:confirmedDup });
+                if(note) { note.pantryStatus = 'enviado'; note.pantryReceiptId = res.receiptId; save(); }
+                finish(dest === 'despensa'
+                    ? 'Cupom lançado só na Despensa (' + selected.length + ' item(ns)). Nenhuma despesa foi lançada nas Finanças.'
+                    : 'Cupom lançado nos dois: nota nas Finanças e ' + selected.length + ' item(ns) na Despensa.');
+            } catch(e) {
+                if(e && e.code === 'PANTRY_DUPLICATE' && !confirmedDup) {
+                    if(note) { db.notes = db.notes.filter(n => n !== note); save(); }
+                    pastePreview.dupPantry = e.duplicate; renderPastePreviewDup();
+                    toast(e.message + ' Nada foi relançado; confirme na prévia se quiser duplicar.', 'warning', '', null, 9000);
+                    return;
+                }
+                enqueuePantry(payload, note ? note.id : null, confirmedDup);
+                finish('Não consegui enviar à despensa agora (' + ((e && e.message) || e) + '). Ficou na fila pendente e tento de novo quando a internet voltar.' + (note ? ' A nota já está salva nas Finanças.' : ' Nenhuma despesa foi lançada.'));
+            }
+        }
+        window.addEventListener('online', () => { processPantryQueue(); });
+
 
         enhanceAccessibility();
         setupPWA();
