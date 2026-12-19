@@ -208,3 +208,7 @@ foco em registrar as coisas.
 - `sw.js` v1.2. Mesma tela replicada no hub (`emohouse-hub/financas/`);
   hub/automações/mais usam os mesmos tokens em `shared/hub.css`
   (`sw.js` do hub 1.2).
+
+## Finanças 1.3 — temas corrigidos
+
+Só três temas, sem falhas: **Claro** (primeiro, padrão, estética EMOHOUSE índigo/creme), **Azul** (variação azul clara coerente) e **Escuro** (fundo escuro com texto claro legível em cartões, botões, navegação, modais, campos e linhas recolhidas). O tema preto quebrado foi removido; quem estava nele (`bw`) migra automaticamente para o Escuro, e o antigo verde vira Claro. Escolha lembrada no aparelho (`sf_theme`).
