@@ -8,7 +8,7 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" href="icon-192.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="icon-192.svg">
-    <title>Soberania Financeira 1.1</title>
+    <title>Soberania Financeira 1.2</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         :root { --primary: #10b981; --bg: #ffffff; --text: #111827; --card: #f3f4f6; --u-color: #10b981; }
@@ -89,14 +89,67 @@
     <!-- USER GATE -->
     <div id="user-gate" class="fixed inset-0 z-[2000] bg-white flex flex-col items-center justify-center p-8 text-black transition-opacity duration-300 no-print">
         <div class="mb-12 text-center">
-            <h2 class="text-4xl font-black text-emerald-600 tracking-tighter">Soberania<span class="text-gray-300 text-2xl ml-1">1.1</span></h2>
-            <p class="mt-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Soberania Financeira Local</p>
+            <h2 class="text-4xl font-black text-emerald-600 tracking-tighter">Soberania<span class="text-gray-300 text-2xl ml-1">1.2</span></h2>
+            <p class="mt-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Finanças da casa EMOHOUSE</p>
         </div>
-        <p class="mb-8 font-black text-gray-800 text-sm uppercase">Selecione seu Perfil</p>
-        <div id="gate-profiles" class="flex flex-wrap gap-8 w-full max-w-md justify-center mb-10">
-            <!-- Renderizado via JS -->
+        <p id="syncStatus" class="mb-4 text-xs font-black text-emerald-700 bg-emerald-50 border border-emerald-100 px-4 py-2 rounded-full" aria-live="polite">🏠 Modo local</p>
+        <div id="gate-local" class="w-full max-w-md flex flex-col items-center">
+            <p class="mb-8 font-black text-gray-800 text-sm uppercase">Selecione seu Perfil</p>
+            <div id="gate-profiles" class="flex flex-wrap gap-8 w-full justify-center mb-10"><!-- Renderizado via JS --></div>
+            <button onclick="showAuthPanel()" class="w-full mb-3 bg-emerald-500 text-white py-4 rounded-3xl font-black shadow-xl uppercase">Entrar e sincronizar</button>
+            <p class="text-[11px] font-bold text-gray-400 text-center mb-4">Mesmo e-mail e senha do Estoque EMOHOUSE. Sem conta, continua no modo local deste aparelho.</p>
+            <button onclick="openUsersMod()" class="text-xs font-bold text-gray-400 border border-gray-200 px-4 py-2 rounded-full uppercase shadow-sm">⚙️ Gerenciar Usuários</button>
         </div>
-        <button onclick="openUsersMod()" class="text-xs font-bold text-gray-400 border border-gray-200 px-4 py-2 rounded-full uppercase shadow-sm">⚙️ Gerenciar Usuários</button>
+        <div id="authPanel" class="hidden w-full max-w-md">
+            <p class="mb-2 font-black text-gray-800 text-sm uppercase text-center">Entrar na casa EMOHOUSE</p>
+            <p class="mb-5 text-[11px] font-bold text-gray-400 text-center">Use o mesmo acesso do Estoque. As finanças ficam numa gaveta separada da despensa.</p>
+            <label for="loginEmail" class="field-label">E-mail</label>
+            <input id="loginEmail" type="email" autocomplete="username" placeholder="Seu e-mail" class="w-full p-3 border rounded-xl text-sm mb-3">
+            <label for="loginPassword" class="field-label">Senha</label>
+            <div class="relative mb-2"><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Sua senha" class="w-full p-3 pr-12 border rounded-xl text-sm"><button type="button" onclick="toggleShowPassword('loginPassword', this)" aria-label="Mostrar senha" aria-pressed="false" class="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 text-gray-400">👁️</button></div>
+            <p id="loginMsg" class="text-xs font-bold text-red-500 min-h-[18px] mb-2" aria-live="polite"></p>
+            <button id="btnDoLogin" onclick="doLogin()" class="w-full bg-emerald-500 text-white py-4 rounded-3xl font-black shadow-xl uppercase">Entrar</button>
+            <button onclick="forgotPassword()" class="w-full mt-3 text-xs font-black text-emerald-700 uppercase">Esqueci minha senha</button>
+            <button onclick="cancelAuthPanel()" class="w-full mt-2 text-xs font-bold text-gray-400 uppercase">Voltar</button>
+        </div>
+        <div id="resetPanel" class="hidden w-full max-w-md">
+            <p class="mb-2 font-black text-gray-800 text-sm uppercase text-center">Definir nova senha</p>
+            <p class="mb-5 text-[11px] font-bold text-gray-400 text-center">A nova senha vale para o Estoque e para as Finanças: é a mesma conta da casa.</p>
+            <label for="resetPassword" class="field-label">Nova senha</label>
+            <div class="relative mb-3"><input id="resetPassword" type="password" autocomplete="new-password" placeholder="Nova senha (mínimo 6 caracteres)" class="w-full p-3 pr-12 border rounded-xl text-sm"><button type="button" onclick="toggleShowPassword('resetPassword', this)" aria-label="Mostrar senha" aria-pressed="false" class="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 text-gray-400">👁️</button></div>
+            <label for="resetPasswordConfirm" class="field-label">Repita a nova senha</label>
+            <div class="relative mb-2"><input id="resetPasswordConfirm" type="password" autocomplete="new-password" placeholder="Repita a nova senha" class="w-full p-3 pr-12 border rounded-xl text-sm"><button type="button" onclick="toggleShowPassword('resetPasswordConfirm', this)" aria-label="Mostrar senha" aria-pressed="false" class="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 text-gray-400">👁️</button></div>
+            <p id="resetMsg" class="text-xs font-bold text-red-500 min-h-[18px] mb-2" aria-live="polite"></p>
+            <button onclick="doResetPassword()" class="w-full bg-emerald-500 text-white py-4 rounded-3xl font-black shadow-xl uppercase">Salvar nova senha</button>
+            <button onclick="cancelResetPassword()" class="w-full mt-3 text-xs font-bold text-gray-400 uppercase">Cancelar</button>
+        </div>
+        <div id="peoplePanel" class="hidden w-full max-w-md">
+            <p class="mb-6 font-black text-gray-800 text-sm uppercase text-center">Quem está acessando?</p>
+            <div id="peopleList" class="flex flex-col gap-3 mb-4"></div>
+            <button onclick="showAuthPanel()" class="w-full text-xs font-bold text-gray-400 uppercase">Entrar com e-mail e senha</button>
+        </div>
+        <div id="pinPanel" class="hidden w-full max-w-md">
+            <p id="pinTitle" class="mb-6 font-black text-gray-800 text-sm uppercase text-center">Digite o seu PIN</p>
+            <label for="pinInput" class="field-label">PIN de 4 dígitos</label>
+            <div class="relative mb-2"><input id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" placeholder="••••" class="w-full p-3 pr-12 border rounded-xl text-center font-black text-2xl tracking-[0.5em]"><button type="button" onclick="toggleShowPassword('pinInput', this)" aria-label="Mostrar PIN" aria-pressed="false" class="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 text-gray-400">👁️</button></div>
+            <p id="pinMsg" class="text-xs font-bold text-red-500 min-h-[18px] mb-2 text-center" aria-live="polite"></p>
+            <button onclick="pinUnlock()" class="w-full bg-emerald-500 text-white py-4 rounded-3xl font-black shadow-xl uppercase">Entrar</button>
+            <button id="btnSwitchPerson" onclick="switchPersonFlow()" class="w-full mt-3 text-xs font-black text-emerald-700 uppercase">Trocar de pessoa</button>
+            <button onclick="pinForgot()" class="w-full mt-2 text-xs font-bold text-gray-400 uppercase">Esqueci o PIN</button>
+        </div>
+        <div id="pinSetupPanel" class="hidden w-full max-w-md">
+            <p class="mb-2 font-black text-gray-800 text-sm uppercase text-center">Criar seu PIN</p>
+            <p class="mb-5 text-[11px] font-bold text-gray-400 text-center">Nas próximas aberturas neste aparelho, você entra só com o PIN. Ele fica só aqui, nunca sincroniza.</p>
+            <label for="setupPersonName" class="field-label">Seu nome</label>
+            <input id="setupPersonName" type="text" autocomplete="name" class="w-full p-3 border rounded-xl text-sm mb-3 font-bold">
+            <label for="setupPersonPin" class="field-label">PIN de 4 dígitos</label>
+            <div class="relative mb-3"><input id="setupPersonPin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" placeholder="PIN (4 dígitos)" class="w-full p-3 pr-12 border rounded-xl text-sm"><button type="button" onclick="toggleShowPassword('setupPersonPin', this)" aria-label="Mostrar PIN" aria-pressed="false" class="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 text-gray-400">👁️</button></div>
+            <label for="setupPersonPinConfirm" class="field-label">Repita o PIN</label>
+            <div class="relative mb-2"><input id="setupPersonPinConfirm" type="password" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" placeholder="Repita o PIN" class="w-full p-3 pr-12 border rounded-xl text-sm"><button type="button" onclick="toggleShowPassword('setupPersonPinConfirm', this)" aria-label="Mostrar PIN" aria-pressed="false" class="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 text-gray-400">👁️</button></div>
+            <p id="pinSetupMsg" class="text-xs font-bold text-red-500 min-h-[18px] mb-2" aria-live="polite"></p>
+            <button onclick="doPinSetup()" class="w-full bg-emerald-500 text-white py-4 rounded-3xl font-black shadow-xl uppercase">Criar PIN e entrar</button>
+            <button onclick="skipPinSetup()" class="w-full mt-3 text-xs font-bold text-gray-400 uppercase">Agora não</button>
+        </div>
     </div>
 
     <!-- HEADER -->
@@ -105,7 +158,7 @@
             <div id="user-avatar-container" class="u-avatar">--</div>
             <div>
                 <h1 id="header-user" class="text-sm font-black leading-tight">---</h1>
-                <button onclick="logout()" class="text-[9px] font-bold text-red-500 uppercase tracking-tighter">Trocar Usuário ⇄</button>
+                <button onclick="logout()" class="text-[9px] font-bold text-red-500 uppercase tracking-tighter">Trocar Usuário ⇄</button><p id="syncStatusHeader" class="text-[9px] font-black text-emerald-600" aria-live="polite"></p>
             </div>
         </div>
         <div class="flex gap-2">
@@ -283,11 +336,33 @@
                         <input id="cfg-budget" type="number" step="0.01" onchange="saveCfg()" class="w-full bg-transparent border-b font-bold p-1 outline-none" placeholder="0.00">
                     </div>
                 </div>
+                <div class="card p-4 space-y-3">
+                    <p class="text-sm font-black uppercase">Sincronização da Casa</p>
+                    <p id="syncSettingsInfo" class="text-xs font-bold opacity-70">Modo local (sem conta).</p>
+                    <button id="btnSyncLogin" onclick="showAuthPanel()" class="w-full bg-emerald-500 text-white rounded-xl font-black text-xs uppercase">Entrar e sincronizar</button>
+                    <button id="btnSyncNow" onclick="Sync.syncNow(true)" class="hidden w-full bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl font-black text-xs uppercase">Sincronizar agora</button>
+                    <button id="btnSyncLogout" onclick="syncLogoutFlow()" class="hidden w-full bg-red-50 text-red-600 border border-red-200 rounded-xl font-black text-xs uppercase">Sair da conta neste aparelho</button>
+                    <div class="border-t border-gray-100 pt-3">
+                        <p class="text-sm font-black uppercase mb-1">Pessoas e PINs</p>
+                        <p class="text-[11px] font-bold opacity-60 mb-3">PIN é identificação local deste aparelho: não sincroniza e não substitui a senha da conta.</p>
+                        <div id="peopleListSettings" class="flex flex-col gap-2 mb-3"></div>
+                        <div id="peopleSuggestions" class="flex flex-wrap gap-2 mb-3"></div>
+                        <label for="newPersonName" class="field-label">Nova pessoa</label>
+                        <input id="newPersonName" type="text" placeholder="Nome" class="w-full p-3 border rounded-xl text-sm mb-2 font-bold">
+                        <div class="flex gap-2 mb-2">
+                            <div class="relative flex-1"><label for="newPersonPin" class="field-label">PIN</label><input id="newPersonPin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" placeholder="4 dígitos" class="w-full p-3 pr-11 border rounded-xl text-sm"><button type="button" onclick="toggleShowPassword('newPersonPin', this)" aria-label="Mostrar PIN" aria-pressed="false" class="absolute right-0 bottom-0 w-11 h-11 text-gray-400">👁️</button></div>
+                            <div class="relative flex-1"><label for="newPersonPinConfirm" class="field-label">Repita o PIN</label><input id="newPersonPinConfirm" type="password" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" placeholder="4 dígitos" class="w-full p-3 pr-11 border rounded-xl text-sm"><button type="button" onclick="toggleShowPassword('newPersonPinConfirm', this)" aria-label="Mostrar PIN" aria-pressed="false" class="absolute right-0 bottom-0 w-11 h-11 text-gray-400">👁️</button></div>
+                        </div>
+                        <button onclick="addPersonFromSettings()" class="w-full bg-gray-100 text-black border rounded-xl font-black text-xs uppercase">Adicionar pessoa com PIN</button>
+                        <label class="flex items-center justify-between gap-3 mt-3 text-xs font-bold cursor-pointer"><span>Lembrar a última pessoa neste aparelho</span><input id="rememberLastPerson" type="checkbox" onchange="toggleRememberLast(this.checked)" class="w-5 h-5 accent-emerald-500"></label>
+                        <button onclick="switchPersonFlow()" class="w-full mt-3 text-xs font-black text-emerald-700 uppercase">Trocar de pessoa agora</button>
+                    </div>
+                </div>
                 <div class="card p-4 space-y-2">
                     <p class="text-sm font-black uppercase">Instalar o app</p>
                     <p class="text-xs font-bold opacity-70">Android/Chrome: menu ⋮ → “Instalar app” ou “Adicionar à tela inicial”. iPhone/Safari: Compartilhar → “Adicionar à Tela de Início”. Depois de abrir uma vez com internet, o app funciona offline; seus dados continuam neste aparelho.</p>
                     <button id="btn-install-app" onclick="installApp()" class="hidden w-full bg-emerald-500 text-white rounded-xl font-black text-xs uppercase">Instalar agora</button>
-                    <p class="text-[10px] font-bold opacity-50">Soberania Financeira 1.1 · Parte 1: fundação segura, acessível e instalável.</p>
+                    <p class="text-[10px] font-bold opacity-50">Soberania Financeira 1.2 · Parte 2: sincronização com a mesma conta do Estoque EMOHOUSE.</p>
                 </div>
                 <div class="card p-4 space-y-2">
                     <button onclick="exportData()" class="w-full text-left py-3 border-b text-sm font-bold flex justify-between">Exportar Backup <span>📥</span></button>
@@ -568,12 +643,23 @@
             </div>
         </div>
     </div>
+    <div id="mod-prompt" class="modal no-print" role="dialog" aria-modal="true" aria-labelledby="prompt-title">
+        <div class="bg-white p-6 rounded-3xl w-full max-w-sm text-black">
+            <h3 id="prompt-title" class="font-black mb-3 uppercase">Informar</h3>
+            <label for="prompt-input" id="prompt-label" class="field-label">Valor</label>
+            <div class="relative mb-4"><input id="prompt-input" type="text" autocomplete="off" class="w-full p-3 pr-12 border rounded-xl text-sm font-bold"><button type="button" id="prompt-eye" onclick="toggleShowPassword('prompt-input', this)" aria-label="Mostrar valor" aria-pressed="false" class="hidden absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 text-gray-400">👁️</button></div>
+            <div class="flex gap-2">
+                <button onclick="closePrompt(null)" class="flex-1 p-3 bg-gray-200 rounded-xl font-bold text-sm uppercase">Cancelar</button>
+                <button onclick="closePrompt(document.getElementById('prompt-input').value)" class="flex-1 p-3 bg-emerald-600 text-white rounded-xl font-black text-sm uppercase">OK</button>
+            </div>
+        </div>
+    </div>
     <canvas id="compress-canvas" class="hidden"></canvas>
 
     <script>
 
         // ===== v1.1 Parte 1 — fundação segura/acessível (sem mudar a base sf_1000) =====
-        const APP_VERSION = '1.1';
+        const APP_VERSION = '1.2';
         function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
         function encArg(v) { return "'" + encodeURIComponent(String(v ?? '')).replace(/'/g, '%27') + "'"; }
         function decArg(v) { try { return decodeURIComponent(String(v ?? '')); } catch(e) { return String(v ?? ''); } }
@@ -618,10 +704,11 @@
         function restackModals() { modalStack.forEach((id,i)=>{ const el=document.getElementById(id); if(el) el.style.zIndex=String(3000+i*10); }); }
         function openModal(id) { const el=document.getElementById(id); if(!el) return; const i=modalStack.indexOf(id); if(i>=0) modalStack.splice(i,1); modalStack.push(id); el.classList.add('active'); restackModals(); }
         function closeModal(id) { const el=document.getElementById(id); if(el){el.classList.remove('active'); el.style.zIndex='';} const i=modalStack.indexOf(id); if(i>=0) modalStack.splice(i,1); restackModals(); }
-        function defaultData() { return { notes:[], vouchers:[], reminders:[], fixedExpenses:[], colorLegends:[], cfg:{budget:2800.00,pay:true,useColors:true}, profiles:{'Fábio':{name:'Fábio',photo:null,color:'#10b981'},'Bruna':{name:'Bruna',photo:null,color:'#2563eb'}} }; }
+        function defaultData() { return { lastUpdated:null, notes:[], vouchers:[], reminders:[], fixedExpenses:[], colorLegends:[], cfg:{budget:2800.00,pay:true,useColors:true}, profiles:{'Fábio':{name:'Fábio',photo:null,color:'#10b981'},'Bruna':{name:'Bruna',photo:null,color:'#2563eb'}} }; }
         function migrateData(raw) {
             const d=(raw && typeof raw==='object' && !Array.isArray(raw)) ? raw : {};
             ['notes','vouchers','reminders','fixedExpenses','colorLegends'].forEach(k=>{ if(!Array.isArray(d[k])) d[k]=[]; });
+            if(d.lastUpdated!==undefined && d.lastUpdated!==null && typeof d.lastUpdated!=='string') d.lastUpdated=null;
             if(!d.cfg || typeof d.cfg!=='object') d.cfg={};
             if(d.cfg.budget===undefined) d.cfg.budget=2800.00;
             if(d.cfg.pay===undefined) d.cfg.pay=true;
@@ -674,10 +761,10 @@
                 const inner=m.querySelector(':scope > div');
                 if(inner && !inner.querySelector(':scope > .modal-x')) {
                     const x=document.createElement('button'); x.type='button'; x.className='modal-x no-print'; x.textContent='✕'; x.setAttribute('aria-label','Fechar');
-                    x.onclick=()=>{ if(m.id==='mod-confirm') closeConfirm(false); else if(m.id==='mod-users'){closeMod('mod-users');renderGate();} else if(m.id==='mod-fixed') closeFixedMod(); else closeMod(m.id); };
+                    x.onclick=()=>{ if(m.id==='mod-confirm') closeConfirm(false); else if(m.id==='mod-prompt') closePrompt(null); else if(m.id==='mod-users'){closeMod('mod-users');renderGate();} else if(m.id==='mod-fixed') closeFixedMod(); else closeMod(m.id); };
                     inner.prepend(x);
                 }
-                m.addEventListener('mousedown',e=>{ if(e.target===m && m.id!=='mod-confirm') { if(m.id==='mod-users'){closeMod(m.id);renderGate();} else if(m.id==='mod-fixed') closeFixedMod(); else closeMod(m.id); } });
+                m.addEventListener('mousedown',e=>{ if(e.target===m && m.id!=='mod-confirm' && m.id!=='mod-prompt') { if(m.id==='mod-users'){closeMod(m.id);renderGate();} else if(m.id==='mod-fixed') closeFixedMod(); else closeMod(m.id); } });
             });
             document.querySelectorAll('input,select,textarea').forEach(el=>{
                 if(el.type==='hidden') return;
@@ -686,7 +773,7 @@
             });
             document.getElementById('confirm-cancel').onclick=()=>closeConfirm(false);
             document.getElementById('confirm-ok').onclick=()=>closeConfirm(true);
-            document.addEventListener('keydown',e=>{ if(e.key==='Escape' && modalStack.length){ const top=modalStack[modalStack.length-1]; if(top==='mod-confirm') closeConfirm(false); else if(top==='mod-fixed') closeFixedMod(); else closeMod(top); } });
+            document.addEventListener('keydown',e=>{ if(e.key==='Escape' && modalStack.length){ const top=modalStack[modalStack.length-1]; if(top==='mod-confirm') closeConfirm(false); else if(top==='mod-prompt') closePrompt(null); else if(top==='mod-fixed') closeFixedMod(); else closeMod(top); } });
         }
 
         let db = loadData();
@@ -721,7 +808,12 @@
             else { msg.textContent = info.error; msg.className = "text-[10px] font-bold mt-1 text-red-500"; }
         }
 
-        function save() { try { localStorage.setItem('sf_1000', JSON.stringify(db)); return true; } catch(e) { toast('Não consegui salvar neste aparelho (armazenamento cheio?). Remova fotos antigas ou exporte um backup.','error'); return false; } }
+        function save() {
+            if(typeof Sync!=='undefined' && !Sync.applyingRemote) db.lastUpdated=new Date().toISOString();
+            try { localStorage.setItem('sf_1000', JSON.stringify(db)); } catch(e) { toast('Não consegui salvar neste aparelho (armazenamento cheio?). Remova fotos antigas ou exporte um backup.','error'); return false; }
+            if(typeof Sync!=='undefined') Sync.schedulePush();
+            return true;
+        }
         
         // --- USERS MANAGEMENT ---
         function renderGate() {
@@ -739,18 +831,25 @@
                 `;
             });
         }
-        function selectUser(uKeyEnc) { const uKey=decArg(uKeyEnc); 
-            currentUser = uKey; 
-            document.getElementById('user-gate').classList.add('hidden'); document.getElementById('user-gate').classList.remove('flex'); 
+        function enterAppAs(uKey) {
+            ensureProfile(uKey);
+            currentUser = uKey;
+            document.getElementById('user-gate').classList.add('hidden'); document.getElementById('user-gate').classList.remove('flex');
             document.getElementById('main-header').classList.remove('hidden');
             document.getElementById('main-nav').classList.remove('hidden');
-            init(); 
+            init();
         }
-        function logout() { 
-            currentUser = null; 
-            document.getElementById('user-gate').classList.remove('hidden'); document.getElementById('user-gate').classList.add('flex'); 
+        function selectUser(uKeyEnc) { enterAppAs(decArg(uKeyEnc)); }
+        function showGate() {
+            document.getElementById('user-gate').classList.remove('hidden'); document.getElementById('user-gate').classList.add('flex');
             document.getElementById('main-header').classList.add('hidden');
             document.getElementById('main-nav').classList.add('hidden');
+        }
+        function logout() {
+            currentUser = null; unlockedPerson = '';
+            showGate();
+            if(typeof Sync!=='undefined' && Sync.session && peopleEnabled()) switchPersonFlow();
+            else showGatePanel('gate-local');
             renderGate();
         }
         function updateAvatarUI() {
@@ -1602,7 +1701,7 @@
         function exportData() {
             const blob = new Blob([JSON.stringify(db)], { type: "application/json" });
             const url = URL.createObjectURL(blob); const a = document.createElement("a");
-            a.href = url; a.download = `Soberania_1_1_Backup_${new Date().toISOString().slice(0,10)}.json`; a.click();
+            a.href = url; a.download = `Soberania_1_2_Backup_${new Date().toISOString().slice(0,10)}.json`; a.click();
             setTimeout(()=>URL.revokeObjectURL(url),1000); toast('Backup exportado.');
         }
         function importData(e) {
@@ -1615,7 +1714,8 @@
                     if(!await confirmAction('Importar este backup substituindo os dados atuais deste aparelho? Guarde um backup atual antes se tiver dúvida.',{title:'Importar backup',okLabel:'Importar',danger:false})) { e.target.value=''; return; }
                     try { localStorage.setItem('sf_1000_antes_importar', JSON.stringify(db)); } catch(_){}
                     db = migrateData(imported); if(!save()) return;
-                    toast('Backup importado com sucesso. Recarregando…'); setTimeout(()=>location.reload(),800);
+                    if(Sync.session) await Sync.push();
+                    toast('Backup importado com sucesso'+(Sync.session?' e sincronizado':'')+'. Recarregando…'); setTimeout(()=>location.reload(),800);
                 } catch(err) { toast('Arquivo inválido: não parece um backup do Soberania. Nada foi alterado.','error'); e.target.value=''; }
             };
             reader.readAsText(file);
@@ -1677,7 +1777,7 @@
         }
         async function clearAll() {
             if(await confirmAction('Isso apaga TODOS os dados locais do Soberania neste aparelho. Exporte um backup antes se quiser guardar.\n\nDigite APAGAR para confirmar.',{title:'Limpar dados',okLabel:'Apagar tudo',requireText:'APAGAR'})) {
-                localStorage.removeItem('sf_1000'); toast('Dados locais apagados. Recarregando…','warning'); setTimeout(()=>location.reload(),700);
+                localStorage.removeItem('sf_1000'); toast(Sync.session?'Dados locais apagados. Ao entrar, a base sincronizada da casa volta para este aparelho.':'Dados locais apagados. Recarregando…','warning'); setTimeout(()=>location.reload(),700);
             }
         }
 
@@ -1720,9 +1820,638 @@
         function openReminderById(idEnc) { const id=decArg(idEnc); const r=db.reminders.find(x=>String(x.id)===String(id)); if(r) openReminder(r); }
         function openBarcodeById(idEnc) { const id=decArg(idEnc); const v=db.vouchers.find(x=>String(x.id)===String(id)); if(v) openBarcodeModal(v.code||'', v.store||'Voucher'); }
         
+
+        // ===== v1.2 Parte 2 — sincronização Supabase (mesma casa do Estoque) =====
+        // Mesmo projeto/usuários/casa do Estoque EMOHOUSE; gaveta separada
+        // finance_state para Finanças nunca sobrescrever a Despensa.
+        // A chave publishable é pública por desenho; quem protege é login+RLS.
+        // NUNCA colocar aqui service_role/secret nem senha do banco.
+        let unlockedPerson = '';
+        let pinTargetPerson = '';
+        let justLoggedIn = false;
+        let recoveryToken = '';
+        let recoveryEmail = '';
+        const Sync = {
+            config: {
+                url: 'https://edjbkmygbmwgpzegwdvl.supabase.co',
+                publishableKey: 'sb_publishable_z77XGpTHoXz8FkFANRYCtA_7A9DQ9fD',
+                houseName: 'EMOHOUSE',
+                pollMs: 20000,
+                pushDebounceMs: 1500
+            },
+            session: null, houseId: null, displayName: '', status: 'local',
+            dirty: false, applyingRemote: false, lastRemoteUpdatedAt: null,
+            pushTimer: null, pollTimer: null, busy: false,
+            init() {
+                try { this.session = JSON.parse(localStorage.getItem('sf_sync_session') || 'null'); } catch(e) { this.session = null; }
+                try {
+                    const meta = JSON.parse(localStorage.getItem('sf_sync_meta') || '{}');
+                    this.houseId = meta.houseId || null;
+                    this.displayName = meta.displayName || '';
+                    this.lastRemoteUpdatedAt = meta.lastRemoteUpdatedAt || null;
+                    this.dirty = !!meta.pendingPush;
+                } catch(e) {}
+                window.addEventListener('online', () => { if(this.session) this.syncNow(false); });
+                window.addEventListener('offline', () => { if(this.session) this.setStatus('offline'); });
+                document.addEventListener('visibilitychange', () => { if(!document.hidden && this.session) this.pull(); });
+                window.addEventListener('focus', () => { if(this.session) this.pull(); });
+                this.setStatus(this.session ? (navigator.onLine ? 'sincronizando' : 'offline') : 'local');
+            },
+            saveMeta() { try { localStorage.setItem('sf_sync_meta', JSON.stringify({ houseId:this.houseId, displayName:this.displayName, lastRemoteUpdatedAt:this.lastRemoteUpdatedAt, pendingPush:this.dirty })); } catch(e) {} },
+            saveSession() { try { if(this.session) localStorage.setItem('sf_sync_session', JSON.stringify(this.session)); else localStorage.removeItem('sf_sync_session'); } catch(e) {} },
+            setStatus(st) {
+                this.status = st;
+                const labels = { local:'🏠 Modo local', sincronizado:'☁️ Sincronizado', sincronizando:'🔄 Sincronizando…', offline:'📴 Offline — sincroniza ao voltar', erro:'⚠️ Erro de sincronização' };
+                ['syncStatus','syncStatusHeader'].forEach(id => { const el=document.getElementById(id); if(el) el.textContent = labels[st] || ''; });
+                const info = document.getElementById('syncSettingsInfo');
+                if(info) info.textContent = this.session
+                    ? 'Conta conectada: ' + ((this.session.user && this.session.user.email) || '') + ' · ' + (labels[st] || st) + (this.dirty ? ' · há alterações aguardando envio' : '')
+                    : 'Modo local (sem conta). Entre com o mesmo acesso do Estoque para sincronizar entre os aparelhos.';
+                const show = (id,on) => { const b=document.getElementById(id); if(b) b.classList.toggle('hidden', !on); };
+                show('btnSyncLogin', !this.session);
+                show('btnSyncNow', !!this.session);
+                show('btnSyncLogout', !!this.session);
+                if(typeof renderPeopleSettings === 'function') renderPeopleSettings();
+            },
+            headers(auth) {
+                const h = { 'apikey': this.config.publishableKey, 'Content-Type': 'application/json' };
+                if(auth && this.session && this.session.access_token) h['Authorization'] = 'Bearer ' + this.session.access_token;
+                return h;
+            },
+            async authRequest(path, body) {
+                const r = await fetch(this.config.url + path, { method:'POST', headers:this.headers(false), body:JSON.stringify(body) });
+                const data = await r.json().catch(() => ({}));
+                if(!r.ok) throw new Error(data.error_description || data.msg || data.message || ('HTTP ' + r.status));
+                return data;
+            },
+            storeTokens(data) {
+                this.session = {
+                    access_token: data.access_token,
+                    refresh_token: data.refresh_token,
+                    expires_at: data.expires_at || (Math.floor(Date.now()/1000) + (data.expires_in || 3600)),
+                    user: data.user ? { id:data.user.id, email:data.user.email } : (this.session ? this.session.user : null)
+                };
+                this.saveSession();
+            },
+            async signIn(email, password) {
+                const data = await this.authRequest('/auth/v1/token?grant_type=password', { email, password });
+                this.storeTokens(data);
+                await this.loadMembership();
+                return this.session;
+            },
+            async ensureFreshToken() {
+                if(!this.session) return false;
+                const now = Math.floor(Date.now()/1000);
+                if(this.session.expires_at && this.session.expires_at - now > 60) return true;
+                if(!this.session.refresh_token) return false;
+                try {
+                    const data = await this.authRequest('/auth/v1/token?grant_type=refresh_token', { refresh_token:this.session.refresh_token });
+                    this.storeTokens(data);
+                    return true;
+                } catch(e) { return false; }
+            },
+            async api(path, opts={}) {
+                if(!(await this.ensureFreshToken())) throw new Error('Sessão expirada. Entre novamente.');
+                let r = await fetch(this.config.url + path, { ...opts, headers:{ ...this.headers(true), ...(opts.headers || {}) } });
+                if(r.status === 401 && this.session && this.session.refresh_token) {
+                    this.session.expires_at = 0;
+                    if(await this.ensureFreshToken()) r = await fetch(this.config.url + path, { ...opts, headers:{ ...this.headers(true), ...(opts.headers || {}) } });
+                }
+                const text = await r.text();
+                let data = null; try { data = text ? JSON.parse(text) : null; } catch(e) {}
+                if(!r.ok) throw new Error((data && (data.message || data.hint)) || ('HTTP ' + r.status));
+                return data;
+            },
+            async loadMembership() {
+                const uid = this.session && this.session.user ? this.session.user.id : '';
+                const rows = await this.api('/rest/v1/house_members?select=house_id,display_name&user_id=eq.' + encodeURIComponent(uid));
+                if(rows && rows.length) {
+                    this.houseId = rows[0].house_id;
+                    if(rows[0].display_name) this.displayName = rows[0].display_name;
+                }
+                if(!this.displayName) this.displayName = displayNameFromEmail(this.session && this.session.user ? this.session.user.email : '');
+                this.saveMeta();
+                return rows;
+            },
+            async fetchRemote() {
+                if(!this.houseId) await this.loadMembership();
+                if(!this.houseId) throw new Error('Conta sem casa vinculada. Confira o cadastro no Supabase.');
+                const rows = await this.api('/rest/v1/finance_state?select=house_id,data,updated_at,updated_by&house_id=eq.' + encodeURIComponent(this.houseId));
+                if(!rows || !rows.length) return { house_id:this.houseId, data:{}, updated_at:null, updated_by:null, missing:true };
+                return rows[0];
+            },
+            remoteIsEmpty(remote) {
+                const d = remote && remote.data;
+                if(!d || typeof d !== 'object' || !Object.keys(d).length) return true;
+                const hasContent = ['notes','vouchers','reminders','fixedExpenses','colorLegends'].some(k => Array.isArray(d[k]) && d[k].length);
+                return !hasContent && !d.lastUpdated;
+            },
+            applyRemote(remote, announce) {
+                this.applyingRemote = true;
+                try {
+                    const localProfiles = db.profiles;
+                    db = migrateData(remote.data || {});
+                    // Garante o perfil de quem está usando, sem apagar os remotos.
+                    Object.keys(localProfiles || {}).forEach(k => { if(!db.profiles[k]) db.profiles[k] = localProfiles[k]; });
+                    db.lastUpdated = remote.updated_at || db.lastUpdated;
+                    try { localStorage.setItem('sf_1000', JSON.stringify(db)); } catch(e) {}
+                } finally { this.applyingRemote = false; }
+                this.lastRemoteUpdatedAt = remote.updated_at;
+                this.dirty = false; this.saveMeta();
+                refreshFinanceUI();
+                if(announce) toast('Finanças atualizadas pelo outro aparelho.', 'success');
+            },
+            async initialSync() {
+                if(!this.session) return;
+                if(!navigator.onLine) { this.setStatus('offline'); return; }
+                this.setStatus('sincronizando');
+                try {
+                    const remote = await this.fetchRemote();
+                    const localTs = db.lastUpdated ? Date.parse(db.lastUpdated) : 0;
+                    const remoteTs = remote.updated_at ? Date.parse(remote.updated_at) : 0;
+                    if(this.remoteIsEmpty(remote)) { this.dirty = true; await this.push(); }
+                    else if(this.dirty || localTs > remoteTs) await this.push();
+                    else if(remoteTs > localTs || remote.updated_at !== this.lastRemoteUpdatedAt) { this.applyRemote(remote, false); this.setStatus('sincronizado'); }
+                    else { this.lastRemoteUpdatedAt = remote.updated_at; this.saveMeta(); this.setStatus('sincronizado'); }
+                } catch(e) { this.handleError(e); }
+            },
+            async pull() {
+                if(!this.session || this.busy || document.hidden) return;
+                if(!navigator.onLine) { this.setStatus('offline'); return; }
+                try {
+                    const remote = await this.fetchRemote();
+                    if(!remote.updated_at || remote.updated_at === this.lastRemoteUpdatedAt) {
+                        if(this.dirty) await this.push(); else this.setStatus('sincronizado');
+                        return;
+                    }
+                    const byOther = !this.session.user || remote.updated_by !== this.session.user.id;
+                    if(this.dirty) {
+                        if(byOther) toast('As finanças foram atualizadas pelo outro aparelho. Suas alterações locais serão enviadas e prevalecerão.', 'warning');
+                        await this.push();
+                    } else { this.applyRemote(remote, byOther); this.setStatus('sincronizado'); }
+                } catch(e) { this.handleError(e, true); }
+            },
+            schedulePush() {
+                if(!this.session || this.applyingRemote) return;
+                this.dirty = true; this.saveMeta();
+                if(!navigator.onLine) { this.setStatus('offline'); return; }
+                this.setStatus('sincronizando');
+                clearTimeout(this.pushTimer);
+                this.pushTimer = setTimeout(() => this.push(), this.config.pushDebounceMs);
+            },
+            async push() {
+                if(!this.session) return;
+                if(!navigator.onLine) { this.dirty = true; this.saveMeta(); this.setStatus('offline'); return; }
+                if(this.busy) { this.schedulePush(); return; }
+                this.busy = true; this.setStatus('sincronizando');
+                try {
+                    if(!this.houseId) await this.loadMembership();
+                    const ts = new Date().toISOString();
+                    const payload = { data:{ ...db, lastUpdated:ts }, updated_at:ts, updated_by:this.session.user ? this.session.user.id : null };
+                    let rows = await this.api('/rest/v1/finance_state?house_id=eq.' + encodeURIComponent(this.houseId), {
+                        method:'PATCH', headers:{ 'Prefer':'return=representation' }, body:JSON.stringify(payload)
+                    });
+                    if(!rows || !rows.length) {
+                        rows = await this.api('/rest/v1/finance_state', {
+                            method:'POST', headers:{ 'Prefer':'return=representation' },
+                            body:JSON.stringify({ house_id:this.houseId, ...payload })
+                        });
+                    }
+                    db.lastUpdated = ts;
+                    this.applyingRemote = true;
+                    try { localStorage.setItem('sf_1000', JSON.stringify(db)); } catch(e) {}
+                    this.applyingRemote = false;
+                    this.lastRemoteUpdatedAt = (rows && rows[0] && rows[0].updated_at) || ts;
+                    this.dirty = false; this.saveMeta();
+                    this.setStatus('sincronizado');
+                } catch(e) { this.dirty = true; this.saveMeta(); this.handleError(e); }
+                finally { this.busy = false; }
+            },
+            async syncNow(manual) {
+                if(!this.session) { if(manual) toast('Entre na conta para sincronizar.', 'warning'); return; }
+                if(!navigator.onLine) { this.setStatus('offline'); if(manual) toast('Sem internet agora. Sincroniza quando voltar.', 'warning'); return; }
+                await this.initialSync();
+                if(manual && this.status === 'sincronizado') toast('Finanças sincronizadas.', 'success');
+            },
+            startPolling() { clearInterval(this.pollTimer); if(!this.session) return; this.pollTimer = setInterval(() => this.pull(), this.config.pollMs); },
+            handleError(e, quiet) {
+                if(!navigator.onLine) { this.setStatus('offline'); return; }
+                this.setStatus('erro');
+                if(!quiet) toast('Sincronização: ' + ((e && e.message) || String(e)), 'error');
+            },
+            async signOut() {
+                try { if(this.session && this.session.access_token) await fetch(this.config.url + '/auth/v1/logout', { method:'POST', headers:this.headers(true) }); } catch(e) {}
+                this.session = null; this.houseId = null; this.displayName = '';
+                this.lastRemoteUpdatedAt = null; this.dirty = false;
+                clearInterval(this.pollTimer); clearTimeout(this.pushTimer);
+                this.saveSession();
+                try { localStorage.removeItem('sf_sync_meta'); } catch(e) {}
+                this.setStatus('local');
+            }
+        };
+        function displayNameFromEmail(email) {
+            const prefix = String(email || '').split('@')[0].toLowerCase();
+            if(prefix.startsWith('bruna')) return 'Bruna';
+            if(prefix.startsWith('dollinho')) return 'Dollinho';
+            if(prefix.startsWith('fbos') || prefix.startsWith('fabio') || prefix.startsWith('fabi')) return 'Fábio';
+            return prefix ? prefix.charAt(0).toUpperCase() + prefix.slice(1) : 'Usuário';
+        }
+        function ensureProfile(name) {
+            if(!name) return;
+            if(!db.profiles[name]) {
+                const colors = { 'Fábio':'#10b981', 'Bruna':'#2563eb', 'Dollinho':'#7c3aed' };
+                db.profiles[name] = { name, photo:null, color:colors[name] || '#10b981' };
+            }
+        }
+        function refreshFinanceUI() {
+            renderGate();
+            if(!currentUser) return;
+            if(!db.profiles[currentUser]) ensureProfile(currentUser);
+            const pay=document.getElementById('cfg-pay'); if(pay) pay.checked = !!db.cfg.pay;
+            const col=document.getElementById('cfg-colors'); if(col) col.checked = !!db.cfg.useColors;
+            const bud=document.getElementById('cfg-budget'); if(bud && document.activeElement !== bud) bud.value = (parseFloat(db.cfg.budget) || 0).toFixed(2);
+            updateAvatarUI(); updateColorSelectors(); renderUsersList(); renderHome(); renderCalendar(); renderReminders(); renderVouchers(); renderReports();
+            if(document.getElementById('mod-manage-notes').classList.contains('active')) renderManageNotes();
+        }
+
+        // ---- Pessoas e PINs (locais deste aparelho, hash com salt) ----
+        function loadPeople() { try { const l=JSON.parse(localStorage.getItem('sf_people') || '[]'); return Array.isArray(l) ? l.filter(p => p && p.name && p.pinHash && p.salt) : []; } catch(e) { return []; } }
+        function savePeople(list) { try { localStorage.setItem('sf_people', JSON.stringify(list)); } catch(e) {} }
+        function peopleEnabled() { return loadPeople().length > 0; }
+        function findPerson(name) { return loadPeople().find(p => p.name === name) || null; }
+        function peoplePrefs() { try { const p=JSON.parse(localStorage.getItem('sf_people_prefs') || '{}'); return { rememberLast:!!p.rememberLast, lastPerson:p.lastPerson || '' }; } catch(e) { return { rememberLast:false, lastPerson:'' }; } }
+        function savePeoplePrefs(p) { try { localStorage.setItem('sf_people_prefs', JSON.stringify(p)); } catch(e) {} }
+        async function pinHash(pin, salt) {
+            const data = new TextEncoder().encode(salt + ':' + pin);
+            if(window.crypto && crypto.subtle) {
+                const buf = await crypto.subtle.digest('SHA-256', data);
+                return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+            }
+            let h = 0; const s = salt + ':' + pin;
+            for(let i=0;i<s.length;i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+            return 'fallback' + Math.abs(h);
+        }
+        function newSalt() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+        async function addPerson(name, pin) {
+            name = String(name || '').trim();
+            if(!name) throw new Error('Informe o nome da pessoa.');
+            if(!/^\d{4}$/.test(String(pin || ''))) throw new Error('O PIN precisa ter 4 dígitos.');
+            const list = loadPeople();
+            if(list.some(p => p.name.toLowerCase() === name.toLowerCase())) throw new Error('Já existe PIN para ' + name + ' neste aparelho.');
+            const salt = newSalt();
+            list.push({ name, salt, pinHash:await pinHash(pin, salt) });
+            savePeople(list);
+            return name;
+        }
+        async function setPersonPin(name, pin) {
+            if(!/^\d{4}$/.test(String(pin || ''))) throw new Error('O PIN precisa ter 4 dígitos.');
+            const list = loadPeople(); const p = list.find(x => x.name === name);
+            if(!p) throw new Error('Pessoa não encontrada neste aparelho.');
+            p.salt = newSalt(); p.pinHash = await pinHash(pin, p.salt);
+            savePeople(list);
+        }
+        async function verifyPersonPin(name, pin) {
+            const p = findPerson(name);
+            if(!p) return false;
+            return (await pinHash(String(pin || ''), p.salt)) === p.pinHash;
+        }
+        function pinAttemptState() { try { return JSON.parse(localStorage.getItem('sf_pin_attempts') || '{"count":0,"until":0}'); } catch(e) { return { count:0, until:0 }; } }
+        function pinLockRemainingMs(now) { const st=pinAttemptState(); return Math.max(0, (st.until || 0) - (now || Date.now())); }
+        function registerPinFailure(now) {
+            now = now || Date.now();
+            const st = pinAttemptState(); st.count = (st.count || 0) + 1;
+            if(st.count % 5 === 0) st.until = now + Math.min(30 * Math.pow(2, st.count/5 - 1), 480) * 1000;
+            try { localStorage.setItem('sf_pin_attempts', JSON.stringify(st)); } catch(e) {}
+            return st;
+        }
+        function resetPinAttempts() { try { localStorage.removeItem('sf_pin_attempts'); } catch(e) {} }
+        function peopleClearAll() {
+            try { localStorage.removeItem('sf_people'); localStorage.removeItem('sf_people_prefs'); localStorage.removeItem('sf_pin_attempts'); localStorage.removeItem('sf_pin_offer_dismissed'); } catch(e) {}
+            unlockedPerson = ''; pinTargetPerson = '';
+        }
+        function canManagePersonWithoutPin(name) { return justLoggedIn || unlockedPerson === name; }
+        let promptResolve = null;
+        function promptAction(title, label, type) {
+            return new Promise(resolve => {
+                promptResolve = resolve;
+                document.getElementById('prompt-title').textContent = title;
+                document.getElementById('prompt-label').textContent = label;
+                const input = document.getElementById('prompt-input');
+                input.type = type || 'text'; input.value = '';
+                input.inputMode = type === 'password' ? 'numeric' : '';
+                input.maxLength = type === 'password' ? 4 : 100;
+                document.getElementById('prompt-eye').classList.toggle('hidden', type !== 'password');
+                openModal('mod-prompt');
+                setTimeout(() => input.focus(), 30);
+            });
+        }
+        function closePrompt(result) { closeModal('mod-prompt'); if(promptResolve) { const r=promptResolve; promptResolve=null; r(result); } }
+        function toggleShowPassword(inputId, btn) {
+            const input = document.getElementById(inputId); if(!input) return;
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            if(btn) { btn.setAttribute('aria-pressed', String(show)); btn.setAttribute('aria-label', show ? 'Ocultar senha' : 'Mostrar senha'); }
+            input.focus();
+        }
+        function showGatePanel(id) {
+            ['gate-local','authPanel','resetPanel','peoplePanel','pinPanel','pinSetupPanel'].forEach(x => {
+                const el=document.getElementById(x); if(el) el.classList.toggle('hidden', x !== id);
+            });
+        }
+        function showAuthPanel() {
+            showGate();
+            showGatePanel('authPanel');
+            const email=document.getElementById('loginEmail');
+            if(email && Sync.session && Sync.session.user && Sync.session.user.email) email.value = Sync.session.user.email;
+            document.getElementById('loginMsg').textContent = '';
+            setTimeout(() => (email && email.value ? document.getElementById('loginPassword') : email).focus(), 30);
+        }
+        function cancelAuthPanel() {
+            if(currentUser) {
+                document.getElementById('user-gate').classList.add('hidden'); document.getElementById('user-gate').classList.remove('flex');
+                document.getElementById('main-header').classList.remove('hidden');
+                document.getElementById('main-nav').classList.remove('hidden');
+            } else if(Sync.session && peopleEnabled()) switchPersonFlow();
+            else showGatePanel('gate-local');
+        }
+        async function doLogin() {
+            const email=document.getElementById('loginEmail').value.trim();
+            const password=document.getElementById('loginPassword').value;
+            const msg=document.getElementById('loginMsg');
+            if(!email || !password) { msg.textContent='Informe e-mail e senha.'; return; }
+            msg.textContent='Entrando…';
+            try {
+                await Sync.signIn(email, password);
+                justLoggedIn = true; resetPinAttempts();
+                document.getElementById('loginPassword').value='';
+                await Sync.initialSync();
+                Sync.startPolling();
+                toast('Conta conectada. Finanças sincronizando com a casa.', 'success');
+                afterAccountEntry();
+            } catch(e) { msg.textContent='Não consegui entrar: ' + ((e && e.message) || e); }
+        }
+        function afterAccountEntry() {
+            if(peopleEnabled()) { switchPersonFlow(); return; }
+            let dismissed=false;
+            try { dismissed = localStorage.getItem('sf_pin_offer_dismissed') === '1'; } catch(e) {}
+            if(!dismissed) {
+                showGate(); showGatePanel('pinSetupPanel');
+                document.getElementById('setupPersonName').value = Sync.displayName || '';
+                document.getElementById('pinSetupMsg').textContent='';
+                return;
+            }
+            enterAsAccountPerson();
+        }
+        function enterAsAccountPerson() {
+            const name = Sync.displayName || 'Usuário';
+            unlockedPerson = findPerson(name) ? name : '';
+            ensureProfile(name); save();
+            enterAppAs(name);
+        }
+        async function doPinSetup() {
+            const name=document.getElementById('setupPersonName').value.trim();
+            const pin=document.getElementById('setupPersonPin').value;
+            const pin2=document.getElementById('setupPersonPinConfirm').value;
+            const msg=document.getElementById('pinSetupMsg');
+            if(pin !== pin2) { msg.textContent='Os PINs não conferem.'; return; }
+            try {
+                await addPerson(name, pin);
+                unlockedPerson = name;
+                const prefs=peoplePrefs(); prefs.lastPerson=name; savePeoplePrefs(prefs);
+                ensureProfile(name); save();
+                toast('PIN criado para ' + name + ' neste aparelho.', 'success');
+                enterAppAs(name);
+            } catch(e) { msg.textContent=(e && e.message) || String(e); }
+        }
+        function skipPinSetup() {
+            try { localStorage.setItem('sf_pin_offer_dismissed','1'); } catch(e) {}
+            enterAsAccountPerson();
+        }
+        function renderPeopleGate() {
+            const box=document.getElementById('peopleList'); if(!box) return;
+            box.innerHTML = loadPeople().map(p => {
+                const prof=db.profiles[p.name] || { name:p.name, color:'#10b981', photo:null };
+                const bg=safeImg(prof.photo) ? 'background-image:url(&quot;' + safeImg(prof.photo) + '&quot;);' : '';
+                const txt=prof.photo ? '' : p.name.substring(0,2).toUpperCase();
+                return '<button type="button" onclick="showPinPanelFor(' + encArg(p.name) + ')" class="w-full flex items-center gap-3 bg-gray-50 border border-gray-100 rounded-3xl p-3 text-left shadow-sm">'
+                    + '<span class="w-14 h-14 rounded-full flex items-center justify-center text-white font-black bg-cover bg-center" style="background-color:' + safeColor(prof.color) + ';' + bg + '">' + esc(txt) + '</span>'
+                    + '<span class="font-black text-gray-800 uppercase text-sm">' + esc(p.name) + '</span></button>';
+            }).join('');
+        }
+        function switchPersonFlow() {
+            if(!peopleEnabled()) { toast('Nenhuma pessoa com PIN neste aparelho. Cadastre em Ajustes → Pessoas e PINs.', 'warning'); return; }
+            showGate(); renderPeopleGate(); showGatePanel('peoplePanel');
+        }
+        function showPinPanelFor(nameEnc) {
+            const name = decArg(nameEnc);
+            pinTargetPerson = name;
+            document.getElementById('pinTitle').textContent = 'Olá, ' + name + '! Digite o seu PIN';
+            document.getElementById('pinInput').value='';
+            document.getElementById('pinMsg').textContent='';
+            showGate(); showGatePanel('pinPanel');
+            setTimeout(() => document.getElementById('pinInput').focus(), 30);
+        }
+        async function pinUnlock() {
+            const name=pinTargetPerson;
+            const pin=document.getElementById('pinInput').value;
+            const msg=document.getElementById('pinMsg');
+            const wait=pinLockRemainingMs();
+            if(wait > 0) { msg.textContent='Muitas tentativas. Aguarde ' + Math.ceil(wait/1000) + 's.'; return; }
+            if(await verifyPersonPin(name, pin)) {
+                resetPinAttempts();
+                unlockedPerson=name; justLoggedIn=false;
+                const prefs=peoplePrefs(); prefs.lastPerson=name; savePeoplePrefs(prefs);
+                ensureProfile(name); save();
+                enterAppAs(name);
+            } else {
+                const st=registerPinFailure();
+                const left=pinLockRemainingMs();
+                msg.textContent = left > 0 ? 'Muitas tentativas. Aguarde ' + Math.ceil(left/1000) + 's.' : 'PIN não confere. Tente de novo.';
+                document.getElementById('pinInput').value='';
+            }
+        }
+        function pinForgot() {
+            toast('Entre com e-mail e senha. Depois, em Ajustes → Pessoas e PINs, você redefine o PIN sem apagar ninguém.', 'warning');
+            showAuthPanel();
+        }
+        function renderPeopleSettings() {
+            const box=document.getElementById('peopleListSettings'); if(!box) return;
+            const list=loadPeople();
+            box.innerHTML = list.length ? list.map(p =>
+                '<div class="flex items-center justify-between gap-2 bg-gray-50 border border-gray-100 rounded-2xl p-3">'
+                + '<span class="font-black text-sm">' + esc(p.name) + (unlockedPerson===p.name ? ' <span class="text-[10px] text-emerald-600 uppercase">você agora</span>' : '') + '</span>'
+                + '<span class="flex gap-2"><button type="button" onclick="personPinChangeFlow(' + encArg(p.name) + ')" class="px-3 bg-white border rounded-xl text-[10px] font-black uppercase">Alterar PIN</button>'
+                + '<button type="button" onclick="personRemoveFlow(' + encArg(p.name) + ')" class="px-3 bg-red-50 border border-red-100 text-red-600 rounded-xl text-[10px] font-black uppercase">Remover</button></span></div>'
+            ).join('') : '<p class="text-xs font-bold opacity-60">Nenhum PIN neste aparelho ainda.</p>';
+            const sug=document.getElementById('peopleSuggestions');
+            if(sug) {
+                const names=['Fábio','Bruna','Dollinho'].filter(n => !findPerson(n));
+                sug.innerHTML = names.map(n => '<button type="button" onclick="suggestPerson(' + encArg(n) + ')" class="px-3 bg-emerald-50 border border-emerald-100 text-emerald-700 rounded-full text-[11px] font-black">+ ' + esc(n) + '</button>').join('');
+            }
+            const rem=document.getElementById('rememberLastPerson');
+            if(rem) rem.checked = peoplePrefs().rememberLast;
+        }
+        function suggestPerson(nameEnc) { document.getElementById('newPersonName').value=decArg(nameEnc); document.getElementById('newPersonPin').focus(); }
+        async function addPersonFromSettings() {
+            const name=document.getElementById('newPersonName').value.trim();
+            const pin=document.getElementById('newPersonPin').value;
+            const pin2=document.getElementById('newPersonPinConfirm').value;
+            if(pin !== pin2) return toast('Os PINs não conferem.', 'warning');
+            try {
+                await addPerson(name, pin);
+                ensureProfile(name); save();
+                document.getElementById('newPersonName').value='';
+                document.getElementById('newPersonPin').value='';
+                document.getElementById('newPersonPinConfirm').value='';
+                renderPeopleSettings(); renderGate();
+                toast('PIN criado para ' + name + ' neste aparelho.', 'success');
+            } catch(e) { toast((e && e.message) || String(e), 'error'); }
+        }
+        async function personPinChangeFlow(nameEnc) {
+            const name=decArg(nameEnc);
+            if(!canManagePersonWithoutPin(name)) {
+                const current=await promptAction('Alterar PIN de ' + name, 'PIN atual de ' + name, 'password');
+                if(current===null) return;
+                if(!(await verifyPersonPin(name, current))) return toast('PIN atual não confere.', 'error');
+            }
+            const pin=await promptAction('Novo PIN de ' + name, 'Novo PIN de 4 dígitos', 'password');
+            if(pin===null) return;
+            const pin2=await promptAction('Repita o novo PIN', 'Repita o PIN de 4 dígitos', 'password');
+            if(pin2===null) return;
+            if(pin !== pin2) return toast('Os PINs não conferem.', 'warning');
+            try { await setPersonPin(name, pin); renderPeopleSettings(); toast('PIN de ' + name + ' alterado.', 'success'); }
+            catch(e) { toast((e && e.message) || String(e), 'error'); }
+        }
+        async function personRemoveFlow(nameEnc) {
+            const name=decArg(nameEnc);
+            if(!canManagePersonWithoutPin(name)) {
+                const current=await promptAction('Remover PIN de ' + name, 'PIN atual de ' + name, 'password');
+                if(current===null) return;
+                if(!(await verifyPersonPin(name, current))) return toast('PIN atual não confere.', 'error');
+            }
+            if(!await confirmAction('Remover o PIN de ' + name + ' deste aparelho? A conta e os dados continuam.', { title:'Remover pessoa', okLabel:'Remover' })) return;
+            savePeople(loadPeople().filter(p => p.name !== name));
+            const prefs=peoplePrefs(); if(prefs.lastPerson===name) { prefs.lastPerson=''; savePeoplePrefs(prefs); }
+            if(unlockedPerson===name) unlockedPerson='';
+            renderPeopleSettings();
+            toast('PIN de ' + name + ' removido deste aparelho.', 'success');
+            if(currentUser===name && peopleEnabled()) switchPersonFlow();
+        }
+        function toggleRememberLast(on) { const prefs=peoplePrefs(); prefs.rememberLast=!!on; if(on && unlockedPerson) prefs.lastPerson=unlockedPerson; savePeoplePrefs(prefs); }
+        async function syncLogoutFlow() {
+            if(!await confirmAction('Sair da conta neste aparelho? A sessão e os PINs deste aparelho serão apagados. A base local e a sincronizada continuam guardadas.', { title:'Sair da conta', okLabel:'Sair' })) return;
+            await Sync.signOut();
+            peopleClearAll(); justLoggedIn=false; currentUser=null;
+            showGate(); showGatePanel('gate-local'); renderGate(); renderPeopleSettings();
+            toast('Você saiu da conta neste aparelho.', 'success');
+        }
+        // ---- Recuperação de senha (mesma conta do Estoque) ----
+        function detectRecovery() {
+            const hash=new URLSearchParams((location.hash || '').replace(/^#/, ''));
+            const query=new URLSearchParams(location.search || '');
+            const type=hash.get('type') || query.get('type') || '';
+            const token=hash.get('access_token') || '';
+            const code=query.get('code') || '';
+            const err=hash.get('error_description') || query.get('error_description') || '';
+            if(err) {
+                history.replaceState(null, '', location.pathname);
+                showGate(); showGatePanel('authPanel');
+                document.getElementById('loginMsg').textContent='O link de recuperação expirou ou já foi usado. Toque em “Esqueci minha senha” para pedir outro.';
+                return true;
+            }
+            const isRecovery = type==='recovery' || (!!token && !!hash.get('refresh_token') && type!=='signup' && type!=='magiclink' && type!=='invite');
+            if(isRecovery && token) {
+                recoveryToken=token; recoveryEmail='';
+                history.replaceState(null, '', location.pathname);
+                showGate(); showGatePanel('resetPanel');
+                return true;
+            }
+            if(code) {
+                history.replaceState(null, '', location.pathname);
+                exchangeRecoveryCode(code);
+                return true;
+            }
+            return false;
+        }
+        async function exchangeRecoveryCode(code) {
+            showGate(); showGatePanel('authPanel');
+            const msg=document.getElementById('loginMsg');
+            msg.textContent='Validando link de recuperação…';
+            try {
+                let verifier='';
+                try { verifier=localStorage.getItem('sf_pkce_verifier') || ''; } catch(e) {}
+                if(!verifier) throw new Error('sem verificador');
+                const data=await Sync.authRequest('/auth/v1/token?grant_type=pkce', { auth_code:code, code_verifier:verifier });
+                recoveryToken=data.access_token || '';
+                recoveryEmail=(data.user && data.user.email) || '';
+                try { localStorage.removeItem('sf_pkce_verifier'); } catch(e) {}
+                showGatePanel('resetPanel');
+            } catch(e) {
+                msg.textContent='Não consegui validar este link neste navegador. Peça um novo em “Esqueci minha senha” e abra o e-mail neste mesmo navegador.';
+            }
+        }
+        async function forgotPassword() {
+            const email=document.getElementById('loginEmail').value.trim();
+            const msg=document.getElementById('loginMsg');
+            if(!email) { msg.textContent='Informe seu e-mail acima para receber o link.'; return; }
+            try {
+                const redirect=location.origin + location.pathname;
+                const r=await fetch(Sync.config.url + '/auth/v1/recover?redirect_to=' + encodeURIComponent(redirect), {
+                    method:'POST', headers:{ 'apikey':Sync.config.publishableKey, 'Content-Type':'application/json' }, body:JSON.stringify({ email })
+                });
+                if(!r.ok) throw new Error('HTTP ' + r.status);
+                msg.textContent='';
+                toast('Se esse e-mail tiver conta, enviamos o link de redefinição. O plano gratuito permite poucos e-mails por hora — evite pedir vários seguidos.', 'success', '', null, 9000);
+            } catch(e) { msg.textContent='Não consegui pedir o e-mail agora. Confira a internet e tente uma vez.'; }
+        }
+        async function doResetPassword() {
+            const p1=document.getElementById('resetPassword').value;
+            const p2=document.getElementById('resetPasswordConfirm').value;
+            const msg=document.getElementById('resetMsg');
+            if(!recoveryToken) { msg.textContent='Link expirado. Peça um novo em “Esqueci minha senha”.'; return; }
+            if(p1.length < 6) { msg.textContent='A senha precisa ter pelo menos 6 caracteres.'; return; }
+            if(p1 !== p2) { msg.textContent='As senhas não conferem.'; return; }
+            try {
+                const r=await fetch(Sync.config.url + '/auth/v1/user', {
+                    method:'PUT',
+                    headers:{ 'apikey':Sync.config.publishableKey, 'Authorization':'Bearer ' + recoveryToken, 'Content-Type':'application/json' },
+                    body:JSON.stringify({ password:p1 })
+                });
+                const data=await r.json().catch(() => ({}));
+                if(!r.ok) throw new Error(data.msg || data.message || ('HTTP ' + r.status));
+                const email=recoveryEmail || data.email || '';
+                recoveryToken=''; recoveryEmail='';
+                await Sync.signOut();
+                showGatePanel('authPanel');
+                if(email) document.getElementById('loginEmail').value=email;
+                document.getElementById('loginMsg').textContent='';
+                toast('Senha redefinida. Entre com a nova senha — vale para Estoque e Finanças.', 'success');
+            } catch(e) { msg.textContent='Não consegui salvar: ' + ((e && e.message) || e) + '. Se o link expirou, peça outro.'; }
+        }
+        function cancelResetPassword() { recoveryToken=''; recoveryEmail=''; showGatePanel('authPanel'); }
+        function bootSync() {
+            Sync.init();
+            renderPeopleSettings();
+            if(detectRecovery()) return;
+            if(!Sync.session) { showGatePanel('gate-local'); return; }
+            Sync.startPolling();
+            Sync.initialSync();
+            if(peopleEnabled()) {
+                const prefs=peoplePrefs();
+                if(prefs.rememberLast && prefs.lastPerson && findPerson(prefs.lastPerson)) showPinPanelFor(encArg(prefs.lastPerson));
+                else switchPersonFlow();
+            } else {
+                let dismissed=false;
+                try { dismissed=localStorage.getItem('sf_pin_offer_dismissed')==='1'; } catch(e) {}
+                if(dismissed) enterAsAccountPerson();
+                else afterAccountEntry();
+            }
+        }
+
         enhanceAccessibility();
         setupPWA();
         renderGate();
+        bootSync();
     </script>
 </body>
 </html>

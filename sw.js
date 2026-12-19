@@ -1,6 +1,6 @@
-// Soberania Financeira — service worker v1.1
+// Soberania Financeira — service worker v1.2
 // Cacheia só o app e CDNs públicos. Nunca cacheia dados do usuário (localStorage não passa por aqui).
-const VERSION = 'v1.1';
+const VERSION = 'v1.2';
 const STATIC_CACHE = 'soberania-static-' + VERSION;
 const RUNTIME_CACHE = 'soberania-runtime-' + VERSION;
 const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon-192.svg', './icon-512.svg', 'https://cdn.tailwindcss.com'];
@@ -14,6 +14,7 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.hostname.endsWith('.supabase.co')) return; // sincronização nunca vai para cache
   if (req.mode === 'navigate') {
     event.respondWith(fetch(req).then(res => {
       const copy = res.clone();
