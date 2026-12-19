@@ -214,3 +214,14 @@ foco em registrar as coisas.
 Só três temas, sem falhas: **Claro** (primeiro, padrão, estética EMOHOUSE índigo/creme), **Azul** (variação azul clara coerente) e **Escuro** (fundo escuro com texto claro legível em cartões, botões, navegação, modais, campos e linhas recolhidas). O tema preto quebrado foi removido; quem estava nele (`bw`) migra automaticamente para o Escuro, e o antigo verde vira Claro. Escolha lembrada no aparelho (`sf_theme`).
 
 Na tela inicial, **Detalhes** e **Ferramentas** são dois cards minimizados separados, recolhidos por padrão e com estado lembrado no aparelho: Detalhes reúne resumo, compromissos, caixinhas, atenção, entradas, fechamentos, assinaturas e custo da despensa; Ferramentas reúne Consultar, Organizar e Ajustes (relatórios, CSV, simulador e histórico dentro).
+
+## Finanças 1.4 — tema único EMOHOUSE
+
+Só **Tema Claro** (padrão, antes da primeira seleção) e **Tema
+Escuro**, na mesma paleta índigo/creme de todas as áreas do hub.
+Variações azul/verde/preto removidas; migração automática:
+azul/verde/claro → Claro, escuro/preto (`bw`/`black`) → Escuro.
+A escolha é a mesma do hub (`emohouse_theme`, espelhada em
+`sf_theme`/`theme`): escolher nas Configurações do perfil do hub,
+no lua/sol ou nos Ajustes das Finanças muda todas as áreas.
+`sw.js` v1.4.
